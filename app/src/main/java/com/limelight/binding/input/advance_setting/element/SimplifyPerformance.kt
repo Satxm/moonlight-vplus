@@ -6,11 +6,11 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
+import android.graphics.Color
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
-import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -60,18 +60,18 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
             contentValues.put(COLUMN_INT_ELEMENT_RADIUS, 19)
             contentValues.put(COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_SIZE, 30)
             contentValues.put(COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_COLOR, 0xB3FFFFFF.toInt())
-            contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR, 0xF0555555.toInt())
+            contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR, 0xB8111622.toInt())
             return contentValues
         }
     }
 
     private val simplifyPerformance: SimplifyPerformance
     private val pattern = Pattern.compile("##(.*?)##")
-    private val displayMetrics = DisplayMetrics()
 
-    private var afterParseText = "null"
+    private var afterParseText = ""
+    private var latestPerformanceAttrs: Map<String, String> = emptyMap()
 
-    private var preParseText: String?
+    private var preParseText: String
     private var radius: Int
     private var verticalPadding = 10 // 给一个默认的垂直内边距，使文本看起来更舒适
     private var horizontalPadding = 10 // 增加一个水平内边距
@@ -94,20 +94,32 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
     private var centralYNumberSeekbar: NumberSeekbar? = null
     private var radiusNumberSeekbar: NumberSeekbar? = null
 
-    private val paintBackground = Paint()
-    private val paintText = Paint()
-    private val paintEdit = Paint()
+    private val paintBackground = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paintText = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paintEdit = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paintRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+    }
     private val rect = RectF()
 
     // --- 自驱动心跳机制 ---
     private val heartbeatHandler = Handler(Looper.getMainLooper())
-    private var heartbeatRunnable: Runnable? = null
-    private var isHeartbeatActive = false
-    private val performanceInfoDisplayListener: Game.PerformanceInfoDisplay
+    private val heartbeat = object : Runnable {
+        override fun run() {
+            renderPerformanceText()
+            heartbeatHandler.postDelayed(this, HEARTBEAT_INTERVAL_MS)
+        }
+    }
+    private val performanceInfoDisplayListener = object : Game.PerformanceInfoDisplay {
+        override fun display(performanceAttrs: Map<String, String>) {
+            latestPerformanceAttrs = performanceAttrs
+            renderPerformanceText()
+        }
+    }
 
     init {
         simplifyPerformance = this
-        (context as Game).windowManager.defaultDisplay.getRealMetrics(displayMetrics)
+        val displayMetrics = controlDisplayMetrics()
         centralXMax = displayMetrics.widthPixels
         centralXMin = 0
         centralYMax = displayMetrics.heightPixels
@@ -118,12 +130,12 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
         heightMin = 0
 
         paintEdit.style = Paint.Style.STROKE
-        paintEdit.strokeWidth = 4f
-        paintEdit.pathEffect = DashPathEffect(floatArrayOf(10f, 20f), 0f)
+        paintEdit.strokeWidth = 3f
+        paintEdit.pathEffect = DashPathEffect(floatArrayOf(10f, 16f), 0f)
         paintText.textAlign = Paint.Align.LEFT
         paintBackground.style = Paint.Style.FILL
 
-        preParseText = attributesMap.get(COLUMN_INT_SIMPLIFY_PERFORMANCE_PRE_PARSE_TEXT) as String?
+        preParseText = attributesMap[COLUMN_INT_SIMPLIFY_PERFORMANCE_PRE_PARSE_TEXT] as? String ?: context.getString(R.string.crown_performance_default)
         radius = (attributesMap.get(COLUMN_INT_ELEMENT_RADIUS) as Long).toInt()
         layerValue = (attributesMap.get(COLUMN_INT_ELEMENT_LAYER) as Long).toInt()
         textSize = (attributesMap.get(COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_SIZE) as Long).toInt()
@@ -132,107 +144,37 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
 
         // 检查是否包含时钟占位符
         checkForClockPlaceholder()
-
-        // 1. 创建监听器并持有其引用
-        performanceInfoDisplayListener = object : Game.PerformanceInfoDisplay {
-            override fun display(performanceAttrs: Map<String, String>) {
-                // 先复制原始文本
-                var tempText = preParseText
-
-                // 处理性能数据占位符
-                val matcher = pattern.matcher(tempText)
-                val sb = StringBuffer()
-                try {
-                    while (matcher.find()) {
-                        val key = matcher.group(1)
-                        val replacement = performanceAttrs.getOrDefault(
-                            com.limelight.utils.PerformanceTemplateTokens.canonicalize(key), "N/A")
-                        matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement))
-                    }
-                    matcher.appendTail(sb)
-                    tempText = sb.toString()
-                } catch (e: Exception) {
-                    // 如果处理出错，保留原始文本
-                    tempText = preParseText
-                }
-
-                // 处理时钟占位符
-                if (showClock) {
-                    val calendar = Calendar.getInstance()
-                    val hour = hourFormat.format(calendar.time)
-                    val minute = minuteFormat.format(calendar.time)
-                    val second = secondFormat.format(calendar.time)
-
-                    tempText = tempText!!.replace("HH", hour)
-                    tempText = tempText.replace("MM", minute)
-                    tempText = tempText.replace("SS", second)
-                }
-
-                afterParseText = tempText!!
-
-                // 数据更新后，立即重算尺寸
-                changeSize()
-            }
-        }
-        (context as Game).addPerformanceInfoDisplay(performanceInfoDisplayListener)
-
-        // 2. 初始化并启动心跳
-        initializeHeartbeat()
-        startHeartbeat()
     }
 
-    // --- 心跳和生命周期管理 ---
-
-    private fun initializeHeartbeat() {
-        heartbeatRunnable = Runnable {
-            if (isHeartbeatActive) {// 如果显示时钟，则每秒更新一次
-                if (showClock) {
-                    // 更新时间显示
-                    if (!"null".equals(afterParseText) && !afterParseText.isEmpty()) {
-                        val calendar = Calendar.getInstance()
-                        val hour = hourFormat.format(calendar.time)
-                        val minute = minuteFormat.format(calendar.time)
-                        val second = secondFormat.format(calendar.time)
-
-                        // 先复制当前文本
-                        var tempText = afterParseText
-
-                        // 更新时间占位符
-                        tempText = tempText.replace("HH", hour)
-                        tempText = tempText.replace("MM", minute)
-                        tempText = tempText.replace("SS", second)
-
-                        afterParseText = tempText
-                    }
-                    invalidate()
-                } else {
-                    invalidate() // 周期性地请求重绘
-                }
-                heartbeatHandler.postDelayed(heartbeatRunnable!!, HEARTBEAT_INTERVAL_MS)
-            }
-        }
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        (context as? Game)?.addPerformanceInfoDisplay(performanceInfoDisplayListener)
+        renderPerformanceText()
+        if (showClock) heartbeatHandler.postDelayed(heartbeat, HEARTBEAT_INTERVAL_MS)
     }
 
-    private fun startHeartbeat() {
-        if (!isHeartbeatActive) {
-            isHeartbeatActive = true
-            heartbeatHandler.post(heartbeatRunnable!!)
-        }
+    override fun onDetachedFromWindow() {
+        heartbeatHandler.removeCallbacks(heartbeat)
+        (context as? Game)?.removePerformanceInfoDisplay(performanceInfoDisplayListener)
+        super.onDetachedFromWindow()
     }
 
-    private fun stopHeartbeat() {
-        isHeartbeatActive = false
-        heartbeatHandler.removeCallbacks(heartbeatRunnable!!)
-    }
-
-    /**
-     * 元素销毁时调用的清理方法
-     */
-    fun destroy() {
-        stopHeartbeat()
-        if (context is Game && performanceInfoDisplayListener != null) {
-            (context as Game).removePerformanceInfoDisplay(performanceInfoDisplayListener)
+    private fun renderPerformanceText() {
+        val matcher = pattern.matcher(preParseText)
+        val text = StringBuffer()
+        while (matcher.find()) {
+            val key = com.limelight.utils.PerformanceTemplateTokens.canonicalize(matcher.group(1))
+            matcher.appendReplacement(text, Matcher.quoteReplacement(latestPerformanceAttrs[key] ?: "N/A"))
         }
+        matcher.appendTail(text)
+        afterParseText = text.toString()
+        if (showClock) {
+            val now = Calendar.getInstance().time
+            afterParseText = afterParseText.replace("HH", hourFormat.format(now))
+                .replace("MM", minuteFormat.format(now))
+                .replace("SS", secondFormat.format(now))
+        }
+        changeSize()
     }
 
     // --- 尺寸和绘制 ---
@@ -275,45 +217,40 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
     }
 
     override fun onElementDraw(canvas: Canvas) {
-        // 设置画笔颜色
-        paintText.setColor(textColor)
-        paintBackground.setColor(backgroundColor)
+        val density = resources.displayMetrics.density
+        val w = getElementWidth().toFloat()
+        val h = getElementHeight().toFloat()
+        val r = radius.toFloat().coerceAtMost(minOf(w, h) * 0.5f)
 
-        // 定义背景绘制范围
-        rect.left = 0f
-        rect.top = 0f
-        rect.right = getElementWidth().toFloat()
-        rect.bottom = getElementHeight().toFloat()
+        val theme = currentMaterialTheme
+        if (theme != null || Color.alpha(backgroundColor) != 0) {
+            surfaceRenderer.drawButtonSurface(
+                canvas, w, h, r, 0.9f * density, density,
+                0x28FFFFFF, 0x28FFFFFF, backgroundColor, 0f, theme
+            )
+        }
 
-        // 绘制圆角背景
-        canvas.drawRoundRect(rect, radius.toFloat(), radius.toFloat(), paintBackground)
-
-        // [修改] 逐行绘制文本以支持换行
+        paintText.color = textColor
+        paintText.setShadowLayer(2f * density, 0f, 1f * density, 0x99000000.toInt())
         val lines = afterParseText.split("\n")
         val fontMetrics = paintText.fontMetrics
         val lineHeight = fontMetrics.bottom - fontMetrics.top
-
-        // 计算第一行文本的基线 (baseline) Y坐标
-        // y坐标在 drawText 中是基线的位置，而不是文本的顶部。
-        // -fontMetrics.top 可以得到从顶部到基线的距离
         val startY = verticalPadding - fontMetrics.top
-
         for (i in lines.indices) {
-            // 计算当前行的Y坐标
             val currentY = startY + (i * lineHeight)
-            // 从水平内边距开始绘制
             canvas.drawText(lines[i], horizontalPadding.toFloat(), currentY, paintText)
         }
+        paintText.clearShadowLayer()
 
-        // 绘制编辑模式下的边框
         val mode = elementController.getMode()
-        if (mode === ElementController.Mode.Edit || mode === ElementController.Mode.Select) {
-            rect.left = 2f
-            rect.top = 2f
-            rect.right = getElementWidth() - 2f
-            rect.bottom = getElementHeight() - 2f
-            paintEdit.setColor(editColor)
-            canvas.drawRect(rect, paintEdit)
+        if (mode === ElementController.Mode.Select ||
+            (mode === ElementController.Mode.Edit &&
+                !elementController.isSelectedElement(this) &&
+                !elementController.isInMultiSelection(this))) {
+            val inset = 1.5f * density
+            rect.set(inset, inset, w - inset, h - inset)
+            paintEdit.color = if (mode === ElementController.Mode.Edit) 0x55FFFFFF else editColor
+            canvas.drawRoundRect(rect, r.coerceAtLeast(4f * density), r.coerceAtLeast(4f * density), paintEdit)
         }
     }
 
@@ -392,7 +329,7 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
         textEditText.setSingleLine(false)
         textEditText.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
         textEditText.gravity = Gravity.TOP or Gravity.START
-        textEditText.setText(preParseText!!.replace("\\n", "\n"))
+        textEditText.setText(preParseText.replace("\\n", "\n"))
         textEnsureButton.setOnClickListener {
             setElementPreParseText(textEditText.getText().toString())
             save()
@@ -444,7 +381,6 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
         }
 
         deleteButton.setOnClickListener {
-            destroy() // 在删除前清理资源
             elementController.toggleInfoPage(simplifyPerformancePage)
             elementController.deleteElement(simplifyPerformance)
         }
@@ -485,7 +421,12 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
 
     fun setElementPreParseText(preParseText: String) {
         this.preParseText = if (preParseText.isEmpty()) " " else preParseText
-        checkForClockPlaceholder() // 检查是否包含时钟占位符
+        checkForClockPlaceholder()
+        if (isAttachedToWindow) {
+            renderPerformanceText()
+            heartbeatHandler.removeCallbacks(heartbeat)
+            if (showClock) heartbeatHandler.postDelayed(heartbeat, HEARTBEAT_INTERVAL_MS)
+        }
     }
 
     fun setElementRadius(radius: Int) {
@@ -508,6 +449,41 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
         invalidate()
     }
 
+    override fun getCrownStyle(): CrownElementStyle {
+        return CrownElementStyle(
+            normalColor = textColor,
+            pressedColor = textColor,
+            backgroundColor = backgroundColor,
+            normalTextColor = textColor,
+            pressedTextColor = textColor,
+            radius = radius,
+            thick = null,
+            textSizePercent = null
+        )
+    }
+
+    override fun applyCrownStyle(style: CrownElementStyle) {
+        style.normalTextColor?.let { textColor = it }
+        backgroundColor = style.backgroundColor
+        style.radius?.let { radius = it.coerceAtMost(minOf(getElementWidth(), getElementHeight()) / 2) }
+        invalidate()
+        updatePage()
+    }
+
+    override fun getOverallOpacityPercent(): Int {
+        return ((Color.alpha(textColor) * 100 + 127) / 255).coerceIn(10, 100)
+    }
+
+    override fun setOverallOpacityPercent(percent: Int) {
+        val p = percent.coerceIn(10, 100)
+        val textAlpha = p * 255 / 100
+        val bgAlpha = if (Color.alpha(backgroundColor) == 0) 0 else (0xB8 * p / 100f).toInt().coerceIn(12, 220)
+        textColor = (textColor and 0x00FFFFFF) or (textAlpha shl 24)
+        backgroundColor = (backgroundColor and 0x00FFFFFF) or (bgAlpha shl 24)
+        invalidate()
+        updatePage()
+    }
+
     // --- 其他 ---
 
     override fun onElementTouchEvent(event: MotionEvent): Boolean {
@@ -516,6 +492,6 @@ class SimplifyPerformance(attributesMap: Map<String, Any>,
 
     // 添加检查时钟占位符的方法
     private fun checkForClockPlaceholder() {
-        showClock = preParseText!!.contains("HH") || preParseText!!.contains("MM") || preParseText!!.contains("SS")
+        showClock = preParseText.contains("HH") || preParseText.contains("MM") || preParseText.contains("SS")
     }
 }

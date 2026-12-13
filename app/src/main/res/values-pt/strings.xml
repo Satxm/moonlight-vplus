@@ -108,7 +108,7 @@
     <string name="summary_checkbox_disable_warnings">Desativa as mensagens de aviso de conexão no ecrã durante a transmissão</string>
     <string name="summary_disable_frame_drop">Talvez reduza o micro-stuttering em alguns aparelhos, mas pode aumentar a latência</string>
     <string name="summary_video_format">Não sabe qual escolher? Use Automático. O HEVC é recomendado para a maioria dos dispositivos modernos e normalmente equilibra qualidade de imagem, largura de banda e HDR. O AV1 pode poupar largura de banda se for suportado pelas duas partes, mas pode ter maior latência de descodificação em alguns dispositivos. O H.264 tem a melhor compatibilidade, mas requer mais largura de banda e não suporta HDR.</string>
-    <string name="title_enable_hdr">Ativar HDR (Experimental)</string>
+    <string name="title_enable_hdr">Ativar HDR</string>
     <string name="summary_full_range">Isso causará perda de detalhes em áreas claras e escuras se o seu aparelho não exibir corretamente todo o conteúdo de vídeo em cores.</string>
     <string name="title_disable_frame_drop">Nunca dropar quadros</string>
     <string name="title_enable_post_stream_toast">Mostrar aviso de latência após terminar a transmissão</string>
@@ -213,7 +213,7 @@
     <string name="error_manager_not_running">O serviço ComputerManager não está em execução. Aguarde alguns segundos ou reinicie a app..</string>
     <string name="error_unknown_host">Falha ao encontrar o host</string>
     <string name="title_setup_guide">Guia de configuração</string>
-    <string name="title_full_range">Forçar vídeo de gama completa de cores (Experimental)</string>
+    <string name="title_full_range">Forçar vídeo de gama completa de cores</string>
     <string name="conn_establishing_title">Estabelecendo Conexão</string>
     <string name="conn_establishing_msg">Iniciando a conexão</string>
     <string name="addpc_fail">Não foi possível conectar ao computador especificado. Certifique-se de que as portas necessárias sejam permitidas pelo firewall.</string>
@@ -317,7 +317,7 @@
     <string name="summary_seekbar_vibrate_fallback_strength">Amplificar ou reduzir a intensidade da vibração no seu dispositivo</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_checkbox_enable_start_key_menu">Ações ao pressionar Start longamente</string>
-    <string name="summary_checkbox_enable_start_key_menu">Quando ativado: abre o menu do jogo (gamepad do sistema) ou alterna a emulação de rato (gamepad em modo takeover). Desative para liberar o Start em jogos.</string>
+    <string name="summary_checkbox_enable_start_key_menu">Segure Start para abrir a roda de ações: aponte o analógico ou o direcional para um dos oito itens e solte Start para executá-lo. Para cancelar, afaste o analógico ou o direcional do item e mantenha Start pressionado até o destaque sumir. Desative para desativar este atalho.</string>
     <string name="title_checkbox_gamepad_touchpad_as_mouse">Sempre controlar rato com touchpad</string>
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">Força a entrada do touchpad do gamepad a controlar o rato do host.</string>
     <string name="title_checkbox_gamepad_motion_sensors">Permitir uso de sensores de movimento do gamepad</string>
@@ -332,9 +332,9 @@
     <string name="summary_seekbar_long_press_flat_region">Funciona para toda a tela. Aumente para maior região plana de pressão longa.</string>
     <string name="suffix_seekbar_flat_region_pixels">pixels</string>
     <string name="title_checkbox_enable_keyboard_toggle_in_native_touch">Ativar alternância de teclado no modo de toque multiponto</string>
-    <string name="summary_checkbox_enable_keyboard_toggle_in_native_touch">\t</string>
+    <string name="summary_checkbox_enable_keyboard_toggle_in_native_touch">Toque na tela da transmissão com vários dedos ao mesmo tempo para mostrar ou ocultar o teclado na tela do Android. Funciona nos modos de toque direto e touchpad.</string>
     <string name="title_seekbar_keyboard_toggle_fingers_native_touch">Dedos para tocar</string>
-    <string name="summary_seekbar_keyboard_toggle_fingers_native_touch">Número mínimo de dedos para tocar para alternar o teclado na tela local no modo de toque multiponto.</string>
+    <string name="summary_seekbar_keyboard_toggle_fingers_native_touch">Número mínimo de dedos que devem tocar a tela ao mesmo tempo no modo de toque aprimorado. Nos modos de compatibilidade e touchpad, use três dedos ou mais.</string>
     <string name="suffix_seekbar_keyboard_toggle_fingers_native_touch"> </string>
     <string name="title_checkbox_enable_esc_menu">Permitir tecla personalizada para abrir menu de retorno</string>
     <string name="summary_checkbox_enable_esc_menu">Quando ativado, pressionar duas vezes a tecla selecionada abre o menu de retorno do stream</string>
@@ -420,7 +420,7 @@
     <string name="toast_controller_type_changed">O tipo de gamepad pode ter mudado devido à emulação do sensor de movimento</string>
     
     <!-- Video format -->
-    <string name="videoformat_av1always">Preferir AV1 (Experimental)</string>
+    <string name="videoformat_av1always">Preferir AV1</string>
     <string name="videoformat_h264always">Preferir H.264</string>
     <string name="pacing_experimental_low_latency">Latência ultrabaixa (experimental)</string>
     <string name="pacing_precise_sync">Ritmo de frames preciso (recomendado)</string>
@@ -661,7 +661,7 @@
     
     <!-- Output Buffer Queue -->
     <string name="title_seekbar_output_buffer_queue_limit">Limite da fila de buffer de saída</string>
-    <string name="summary_seekbar_output_buffer_queue_limit">Controla o número máximo de quadros decodificados que podem ser enfileirados antes da renderização. Valores mais baixos reduzem a latência, mas podem causar queda de quadros.</string>
+    <string name="summary_seekbar_output_buffer_queue_limit">O modo automático percebe pequenas variações no ritmo da transmissão e se adapta para manter a imagem fluida e os controles responsivos.\nUm limite fixo de 1 quadro pode causar instabilidade na reprodução em alguns dispositivos.</string>
     <string name="suffix_seekbar_output_buffer_queue_limit">quadros</string>
     <string name="unpaired_devices_shown">Dispositivos não pareados exibidos</string>
     <string name="unpaired_devices_hidden">Dispositivos não pareados ocultos</string>
@@ -754,4 +754,79 @@
     <string name="crown_config_segment_feedback">Vibração</string>
     <string name="toast_absolute_mouse_mode_enabled">Modo de rato absoluto ativado</string>
     <string name="toast_relative_mouse_mode_enabled">Modo de rato relativo ativado</string>
+    <string name="error_vdd_unsupported">Este host não suporta transmissão para um ecrã virtual.</string>
+    <string name="error_vdd_unavailable">O controlador do ecrã virtual do host não está disponível. Instale ou repare o Foundation Sunshine\'s ZakoVDD no host e tente novamente.</string>
+    <!-- Special key panel: matrix view, reorder, import/share -->
+    <string name="special_key_action_grid">Vista em matriz</string>
+    <string name="special_key_action_list">Vista em lista</string>
+    <string name="special_key_action_add">Adicionar</string>
+    <string name="special_key_action_delete">Eliminar</string>
+    <string name="special_key_action_reorder">Reordenar</string>
+    <string name="special_key_action_done">Concluído</string>
+    <string name="special_key_action_import">Importar</string>
+    <string name="special_key_action_share">Partilhar</string>
+    <string name="special_key_reorder_hint">Toque longo e arraste para reordenar. Comando: A para pegar, direções para mover, A para largar, B para cancelar</string>
+    <string name="special_key_reorder_picked_hint">Pego: prima A para largar, B para cancelar</string>
+    <string name="special_key_empty_hint">Ainda não há teclas especiais. Toque em Adicionar para criar uma.</string>
+    <string name="dialog_title_edit_custom_key">Editar tecla especial</string>
+    <string name="dialog_hint_short_label">Título curto (opcional)</string>
+    <string name="special_key_import_title">Importar teclas especiais</string>
+    <string name="special_key_import_scan">Ler código QR</string>
+    <string name="special_key_import_gallery">Escolher imagem QR</string>
+    <string name="special_key_import_paste">Colar texto</string>
+    <string name="special_key_import_paste_hint">Cola aqui o texto de importação</string>
+    <string name="special_key_import_preview_title">Pré-visualização</string>
+    <string name="special_key_import_preview_count">%1$d teclas</string>
+    <string name="special_key_import_choose_strategy">Escolher modo de importação…</string>
+    <string name="special_key_import_strategy_title">Modo de importação</string>
+    <string name="special_key_import_merge">Unir</string>
+    <string name="special_key_import_merge_description">Mantém as teclas existentes e adiciona apenas as novas</string>
+    <string name="special_key_import_update">Atualizar iguais</string>
+    <string name="special_key_import_update_description">Atualiza entradas com o mesmo nome e códigos</string>
+    <string name="special_key_import_duplicate">Duplicar</string>
+    <string name="special_key_import_duplicate_description">Importa como cópias; nomes iguais permitidos</string>
+    <string name="special_key_import_replace">Substituir tudo</string>
+    <string name="special_key_import_replace_description">Apaga as teclas existentes e importa este pacote (irreversível)</string>
+    <string name="special_key_import_replace_confirm_title">Substituir todas as teclas?</string>
+    <string name="special_key_import_replace_confirm">Substituir todas as teclas especiais existentes</string>
+    <string name="special_key_import_success">Importadas %1$d teclas</string>
+    <string name="special_key_import_invalid">Conteúdo de importação inválido</string>
+    <string name="special_key_import_invalid_empty">O conteúdo de importação está vazio</string>
+    <string name="special_key_import_invalid_json">Conteúdo de importação malformado</string>
+    <string name="special_key_import_invalid_type">Tipo de importação não suportado</string>
+    <string name="special_key_import_invalid_version">Versão do pacote não suportada</string>
+    <string name="special_key_import_invalid_count">Número de teclas do pacote fora do intervalo</string>
+    <string name="special_key_import_invalid_name">Nome vazio ou demasiado longo</string>
+    <string name="special_key_import_invalid_short_label">Título curto demasiado longo</string>
+    <string name="special_key_import_invalid_keys">Cada tecla precisa de 1 a 8 códigos</string>
+    <string name="special_key_import_invalid_keycode">Código de tecla inválido</string>
+    <string name="special_key_import_invalid_qr">Código QR inválido ou danificado</string>
+    <string name="special_key_share_title">Partilhar teclas especiais</string>
+    <string name="special_key_share_all">Partilhar tudo</string>
+    <string name="special_key_share_selected">Partilhar seleção</string>
+    <string name="special_key_share_qr_title">Código QR das teclas especiais</string>
+    <string name="special_key_share_qr_too_large">Conteúdo demasiado grande para um QR; texto de importação copiado</string>
+    <string name="special_key_share_image">Partilhar imagem</string>
+    <string name="special_key_save_image">Guardar na galeria</string>
+    <string name="special_key_copy_text">Copiar texto</string>
+    <string name="special_key_text_copied">Texto copiado</string>
+    <string name="special_key_qr_saved">QR guardado na galeria</string>
+    <string name="special_key_qr_save_failed">Falha ao guardar o QR</string>
+    <string name="special_key_qr_permission_retry">Concede a permissão de armazenamento e tenta novamente</string>
+    <string name="special_key_pack_default_name">Teclas especiais</string>
+    <!-- Special key panel: selection mode & edit hint -->
+    <string name="special_key_selected_count">%1$d selecionadas</string>
+    <string name="special_key_select_all">Selecionar tudo</string>
+    <string name="special_key_delete_success">%1$d teclas eliminadas</string>
+    <string name="special_key_edit_hint">A combinação mantém-se se não a editar</string>
+    <!-- Special key panel: edit mode -->
+    <string name="special_key_action_edit">Editar</string>
+    <string name="special_key_edit_mode_hint">Arraste para ordenar · Toque para editar · − Remover</string>
+    <string name="special_key_key_removed">%1$s removida</string>
+    <!-- Special key panel: remove badge a11y -->
+    <string name="special_key_remove_badge">Remover</string>
+    <!-- Special key panel: import result stats -->
+    <string name="special_key_import_result">%1$d adicionadas, %2$d atualizadas</string>
+    <!-- Special key panel: list edit hint -->
+    <string name="pc_avatar_quick_start">Início rápido: %1$s</string>
 </resources>

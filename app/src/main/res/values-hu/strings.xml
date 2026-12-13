@@ -3,7 +3,7 @@
     <string name="summary_enable_post_stream_toast">Késleltetési információs üzenet megjelenítése az adatfolyam vége után</string>
     <string name="title_enable_post_stream_toast">A késleltetési üzenet megjelenítése streaming után</string>
     <string name="summary_enable_hdr">Streaming HDR, amikor a játék és a PC GPU támogatja. A HDR-hez GTX 1000 sorozatú vagy újabb verzió szükséges.</string>
-    <string name="title_enable_hdr">HDR engedélyezése (kísérleti)</string>
+    <string name="title_enable_hdr">HDR engedélyezése</string>
     <string name="summary_video_format">Nem tudja, mit válasszon? Válassza az Automatikus lehetőséget. A legtöbb modern eszközhöz a HEVC ajánlott, mert általában jól egyensúlyoz a képminőség, a sávszélesség és a HDR között; az AV1 mindkét oldali támogatás esetén sávszélességet takaríthat meg, de egyes eszközökön nagyobb dekódolási késleltetést okozhat; a H.264 kompatibilitása a legjobb, de több sávszélességet igényel és nem támogatja a HDR-t.</string>
     <string name="title_video_format">Módosítsa a Kodek beállításait</string>
     <string name="summary_disable_frame_drop">Csökkentheti a mikrodadogást egyes eszközökön, de növelheti a késést</string>
@@ -209,7 +209,7 @@
     <string name="resolution_4k">4K</string>
     <string name="pacing_smoothness">Folyamatosság elsőként (nagyobb késleltetés)</string>
     <string name="category_help">Segítség</string>
-    <string name="videoformat_av1always">AV1 előnyben részesítése (kísérleti)</string>
+    <string name="videoformat_av1always">AV1 előnyben részesítése</string>
     <string name="audioconf_71surround">7.1 Térhatású hangzás</string>
     <string name="pcview_menu_eol">NVIDIA GameStream szolgáltatás vége</string>
     <string name="title_checkbox_gamepad_motion_sensors">Gamepad mozgásérzékelők használatának engedélyezése</string>
@@ -236,7 +236,7 @@
     <string name="category_gamepad_settings">Gamepad beállítások</string>
     <string name="summary_troubleshooting">Tippek a gyakori streaming problémák diagnosztizálásához és javításához</string>
     <string name="title_checkbox_absolute_mouse_mode">Távoli asztali egér mód</string>
-    <string name="title_full_range">Teljeskörű videó erőltetése (kísérleti)</string>
+    <string name="title_full_range">Teljeskörű videó erőltetése</string>
     <string name="summary_checkbox_reduce_refresh_rate">Az alacsonyabb kijelzőfrissítési frekvencia energiát takaríthat meg némi további videokésleltetés árán</string>
     <string name="summary_checkbox_absolute_mouse_mode">Ezáltal az egérgyorsítás természetesebben viselkedik a távoli asztali használat során, de sok játékkal nem kompatibilis.</string>
     <string name="pair_pairing_help">Ha a számítógépen Sunshine fut, lépj a Sunshine webes felhasználói felületére a PIN-kód megadásához.</string>
@@ -328,4 +328,82 @@
     <string name="crown_config_segment_feedback">Rezgés</string>
     <string name="toast_absolute_mouse_mode_enabled">Abszolút egér mód bekapcsolva</string>
     <string name="toast_relative_mouse_mode_enabled">Relatív egér mód bekapcsolva</string>
+    <string name="error_vdd_unsupported">Ez a gazdagép nem támogatja a virtuális kijelző streamelését.</string>
+    <string name="error_vdd_unavailable">A gazdagép virtuális kijelző-illesztőprogramja nem érhető el. Telepítse vagy javítsa a Foundation Sunshine\'s ZakoVDD-t a gazdagépen, majd próbálja újra.</string>
+    <!-- Special key panel: matrix view, reorder, import/share -->
+    <string name="special_key_action_grid">Rácsnézet</string>
+    <string name="special_key_action_list">Listanézet</string>
+    <string name="special_key_action_add">Hozzáadás</string>
+    <string name="special_key_action_delete">Törlés</string>
+    <string name="special_key_action_reorder">Rendezés</string>
+    <string name="special_key_action_done">Kész</string>
+    <string name="special_key_action_import">Importálás</string>
+    <string name="special_key_action_share">Megosztás</string>
+    <string name="special_key_reorder_hint">Hosszú nyomás és húzás a rendezéshez. Gamepad: A felvétel, iránygombok mozgatás, A lerakás, B mégse</string>
+    <string name="special_key_reorder_picked_hint">Felvéve: A a lerakáshoz, B a mégse</string>
+    <string name="special_key_empty_hint">Még nincsenek speciális billentyűk. A Hozzáadás elemmel hozz létre egyet.</string>
+    <string name="dialog_title_edit_custom_key">Speciális billentyű szerkesztése</string>
+    <string name="dialog_hint_short_label">Rövid cím (nem kötelező)</string>
+    <string name="special_key_import_title">Speciális billentyűk importálása</string>
+    <string name="special_key_import_scan">QR kód beolvasása</string>
+    <string name="special_key_import_gallery">QR kép kiválasztása</string>
+    <string name="special_key_import_paste">Szöveg beillesztése</string>
+    <string name="special_key_import_paste_hint">Illeszd be ide az importálandó szöveget</string>
+    <string name="special_key_import_preview_title">Importálás előnézete</string>
+    <string name="special_key_import_preview_count">%1$d billentyű</string>
+    <string name="special_key_import_choose_strategy">Importmód kiválasztása…</string>
+    <string name="special_key_import_strategy_title">Importmód</string>
+    <string name="special_key_import_merge">Összevonás</string>
+    <string name="special_key_import_merge_description">Meglévő billentyűk megtartása, csak újak hozzáadása</string>
+    <string name="special_key_import_update">Azonosak frissítése</string>
+    <string name="special_key_import_update_description">Azonos nevű és kódú tételek frissítése</string>
+    <string name="special_key_import_duplicate">Másolatként</string>
+    <string name="special_key_import_duplicate_description">Másolatként importál; az azonos név megengedett</string>
+    <string name="special_key_import_replace">Mindet cserél</string>
+    <string name="special_key_import_replace_description">Törli a meglévő billentyűket és importálja ezt a csomagot (visszavonhatatlan)</string>
+    <string name="special_key_import_replace_confirm_title">Mindet lecserél?</string>
+    <string name="special_key_import_replace_confirm">Az összes meglévő speciális billentyű cseréje</string>
+    <string name="special_key_import_success">%1$d billentyű importálva</string>
+    <string name="special_key_import_invalid">Érvénytelen importtartalom</string>
+    <string name="special_key_import_invalid_empty">Az importtartalom üres</string>
+    <string name="special_key_import_invalid_json">Az importtartalom formátuma hibás</string>
+    <string name="special_key_import_invalid_type">Nem támogatott importtípus</string>
+    <string name="special_key_import_invalid_version">Nem támogatott csomagverzió</string>
+    <string name="special_key_import_invalid_count">A csomag billentyűszáma a tartományon kívül esik</string>
+    <string name="special_key_import_invalid_name">A név üres vagy túl hosszú</string>
+    <string name="special_key_import_invalid_short_label">A rövid cím túl hosszú</string>
+    <string name="special_key_import_invalid_keys">Minden billentyűhöz 1–8 kód kell</string>
+    <string name="special_key_import_invalid_keycode">Érvénytelen billentyűkód</string>
+    <string name="special_key_import_invalid_qr">A QR kód érvénytelen vagy sérült</string>
+    <string name="special_key_share_title">Speciális billentyűk megosztása</string>
+    <string name="special_key_share_all">Mindet megoszt</string>
+    <string name="special_key_share_selected">Kijelöltek megosztása</string>
+    <string name="special_key_share_qr_title">Speciális billentyűk QR kódja</string>
+    <string name="special_key_share_qr_too_large">A tartalom túl nagy QR kódhoz; az importszöveg a vágólapon</string>
+    <string name="special_key_share_image">Kép megosztása</string>
+    <string name="special_key_save_image">Mentés a galériába</string>
+    <string name="special_key_copy_text">Szöveg másolása</string>
+    <string name="special_key_text_copied">Szöveg a vágólapon</string>
+    <string name="special_key_qr_saved">QR kód a galériába mentve</string>
+    <string name="special_key_qr_save_failed">A QR kód mentése nem sikerült</string>
+    <string name="special_key_qr_permission_retry">Add meg a tárolási engedélyt, majd próbáld újra</string>
+    <string name="special_key_pack_default_name">Speciális billentyűk</string>
+    <!-- Special key panel: selection mode & edit hint -->
+    <string name="special_key_selected_count">%1$d kiválasztva</string>
+    <string name="special_key_select_all">Mindet kijelöl</string>
+    <string name="special_key_delete_success">%1$d billentyű törölve</string>
+    <string name="special_key_edit_hint">A kombináció változatlan marad, ha nem módosítod</string>
+    <!-- Special key panel: edit mode -->
+    <string name="special_key_action_edit">Szerkesztés</string>
+    <string name="special_key_edit_mode_hint">Húzással rendez · Koppintással szerkeszt · − Eltávolítás</string>
+    <string name="special_key_key_removed">%1$s eltávolítva</string>
+    <!-- Special key panel: remove badge a11y -->
+    <string name="special_key_remove_badge">Eltávolítás</string>
+    <!-- Special key panel: import result stats -->
+    <string name="special_key_import_result">%1$d hozzáadva, %2$d frissítve</string>
+    <!-- Special key panel: list edit hint -->
+    <string name="title_checkbox_enable_keyboard_toggle_in_native_touch">Többujjas billentyűzet-parancs</string>
+    <string name="summary_checkbox_enable_keyboard_toggle_in_native_touch">Érintse meg egyszerre több ujjal a streamet az Android képernyő-billentyűzet megjelenítéséhez vagy elrejtéséhez. Közvetlen érintés és érintőpad módban is működik.</string>
+    <string name="title_seekbar_keyboard_toggle_fingers_native_touch">Ujjak száma a billentyűzet-gesztushoz</string>
+    <string name="summary_seekbar_keyboard_toggle_fingers_native_touch">Minimális egyidejű ujjak száma továbbfejlesztett érintés módban. A kompatibilis érintés és az érintőpad mód mindig három vagy több ujjat használ.</string>
 </resources>

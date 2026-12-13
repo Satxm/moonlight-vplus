@@ -179,6 +179,7 @@ private data class GameMenuPalette(
 internal fun GameMenuScreen(
     state: GameMenuComposeUiState,
     callbacks: GameMenuCallbacks,
+    specialKeyCallbacks: SpecialKeyPanelCallbacks = SpecialKeyPanelCallbacks(),
     hardwareFocusRequestToken: Int,
     guideDismissController: GameMenuGuideDismissController,
     useFabricTexture: Boolean = true,
@@ -219,7 +220,11 @@ internal fun GameMenuScreen(
         guidePending = shouldShow
     }
     val maxMenuHeight = rememberGameMenuMaxHeight()
-    val maxMenuWidth = if (state.isSubmenu && state.pageLayout != GameMenuPageLayout.TOUCH_MODE) {
+    val maxMenuWidth = if (
+        state.isSubmenu &&
+        state.pageLayout != GameMenuPageLayout.TOUCH_MODE &&
+        state.pageLayout != GameMenuPageLayout.SPECIAL_KEYS
+    ) {
         AppOverlayWidths.compact
     } else {
         AppOverlayWidths.expanded
@@ -307,6 +312,7 @@ internal fun GameMenuScreen(
                         GameMenuContent(
                             state = state,
                             callbacks = callbacks,
+                            specialKeyCallbacks = specialKeyCallbacks,
                             wideLayout = wideLayout &&
                                 (!state.isSubmenu ||
                                     state.pageLayout == GameMenuPageLayout.TOUCH_MODE),
@@ -362,6 +368,7 @@ internal fun GameMenuScreen(
                 handledHardwareFocusRequestToken = handledHardwareFocusRequestToken,
                 guideActive = guideActive,
                 hasFocusTarget = state.options.isNotEmpty() ||
+                    state.pageLayout == GameMenuPageLayout.SPECIAL_KEYS ||
                     state.pageLayout == GameMenuPageLayout.TOUCH_MODE,
                 menuContentLaidOut = menuContentLaidOut,
                 menuHasFocus = menuHasFocus
@@ -580,6 +587,7 @@ internal fun GameMenuTheme(content: @Composable () -> Unit) {
 private fun GameMenuContent(
     state: GameMenuComposeUiState,
     callbacks: GameMenuCallbacks,
+    specialKeyCallbacks: SpecialKeyPanelCallbacks,
     wideLayout: Boolean,
     maxMenuHeight: Dp,
     initialFocusRequester: FocusRequester,
@@ -592,6 +600,7 @@ private fun GameMenuContent(
     val wideTouchMode = wideLayout && state.pageLayout == GameMenuPageLayout.TOUCH_MODE
     val microphonePage = state.pageLayout == GameMenuPageLayout.MICROPHONE
     val performancePage = state.pageLayout.isPerformancePage()
+    val specialKeysPage = state.pageLayout == GameMenuPageLayout.SPECIAL_KEYS
     val touchModeBackFocusRequester = remember { FocusRequester() }
 
         DisposableEffect(microphonePage, performancePage, menuScrollState) {
@@ -610,6 +619,11 @@ private fun GameMenuContent(
     }
 
     val contentModifier = if (wideTouchMode) {
+        Modifier
+            .fillMaxWidth()
+            .height(maxMenuHeight)
+    } else if (specialKeysPage) {
+        // 特殊按键页固定为菜单满高，避免面板高度随按键数量跳动。
         Modifier
             .fillMaxWidth()
             .height(maxMenuHeight)
@@ -651,7 +665,17 @@ private fun GameMenuContent(
             )
         }
 
-        if (microphonePage) {
+        if (specialKeysPage) {
+            SpecialKeyPanel(
+                state = state,
+                specialKeys = specialKeyCallbacks,
+                initialFocusRequester = initialFocusRequester,
+                initialFocusModifier = initialFocusModifier,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+        } else if (microphonePage) {
             MicrophoneDeviceList(state.microphone, callbacks.onMicrophoneInput,
                 initialFocusRequester, touchModeBackFocusRequester)
         } else if (wideTouchMode) {

@@ -45,6 +45,7 @@ import com.limelight.utils.AppSwitchView
 import com.limelight.binding.video.PerformanceInfo
 import com.limelight.nvstream.jni.MoonBridge
 import com.limelight.perfhud.LatencyChain
+import com.limelight.perfhud.PerfHudBackgroundPolicy
 import com.limelight.perfhud.PerfHudDensity
 import com.limelight.perfhud.PerfHudInfoSheets
 import com.limelight.perfhud.PerfOverlayGestures
@@ -155,6 +156,9 @@ class PerformanceOverlayManager(
     private var classicAnchorOnly = false
     private var overlayTemporarilyHidden = false
     private var destroyed = false
+    private var hdrPresentationOutputEnabled = false
+    private var hdrStreamActive = false
+    private var hdrBackgroundActive = false
 
     private enum class SnapGuide { START, CENTER, END }
     private data class GuidedPosition(val margin: Int, val guide: SnapGuide?)
@@ -224,6 +228,17 @@ class PerformanceOverlayManager(
 
     val hasCustomPerfOverlayPosition: Boolean
         get() = overlayPrefs.getBoolean("has_custom_position", false)
+
+    /**
+     * The display mode the overlay was last shown in. The Start wheel hides and shows the overlay
+     * without stepping through the modes, and brings it back the way the player left it.
+     */
+    fun rememberPerfOverlayMode(locked: Boolean) {
+        overlayPrefs.edit { putBoolean(KEY_LAST_MODE_LOCKED, locked) }
+    }
+
+    val lastPerfOverlayModeWasLocked: Boolean
+        get() = overlayPrefs.getBoolean(KEY_LAST_MODE_LOCKED, false)
 
     fun setPerfOverlayDisplayItems(items: Set<String>) {
         PerfOverlayDisplayItemsPreference.setDisplayItems(activity, items.toSet())
@@ -571,6 +586,7 @@ class PerformanceOverlayManager(
         activity.runOnUiThread {
             if (destroyed) return@runOnUiThread
             currentPerformanceInfo = performanceInfo
+            updateHdrBackgroundState(performanceInfo.isHdrActive)
             showOverlayIfNeeded()
             if (requestedPerformanceOverlayVisibility != View.VISIBLE || overlayTemporarilyHidden) return@runOnUiThread
             updateBatteryDisplayIfNeeded()
@@ -584,6 +600,44 @@ class PerformanceOverlayManager(
 
     fun setActualDisplayRefreshRate(refreshRate: Float) {
         this.actualDisplayRefreshRate = refreshRate
+    }
+
+    private fun updateHdrBackgroundState(active: Boolean) {
+        if (hdrStreamActive == active) return
+        hdrStreamActive = active
+        updateHdrBackgroundOpacity()
+    }
+
+    private fun updateHdrBackgroundOpacity() {
+        val active = hdrPresentationOutputEnabled && hdrStreamActive
+        if (hdrBackgroundActive == active) return
+        hdrBackgroundActive = active
+        applyOverlayBackground()
+    }
+
+    /** HDR highlights can bleed through translucent SDR chrome; enforce a legibility floor. */
+    private fun effectiveBackgroundOpacity(): Float {
+        return PerfHudBackgroundPolicy.resolve(
+            prefConfig.perfOverlayBgOpacity.coerceIn(0, 100) / 100f,
+            hdrBackgroundActive
+        )
+    }
+
+    private fun applyOverlayBackground() {
+        if (isHudStyle()) {
+            hudView?.setBackgroundOpacity(effectiveBackgroundOpacity())
+        } else {
+            performanceOverlayView?.setBackgroundColor(getOverlayBackgroundColor())
+        }
+    }
+
+    /** Tracks whether the output pipeline may present HDR; decoder observation decides the drawing state. */
+    fun setHdrPresentationOutputEnabled(active: Boolean) {
+        activity.runOnUiThread {
+            if (destroyed || hdrPresentationOutputEnabled == active) return@runOnUiThread
+            hdrPresentationOutputEnabled = active
+            updateHdrBackgroundOpacity()
+        }
     }
 
     fun recordStreamStart() {
@@ -600,6 +654,7 @@ class PerformanceOverlayManager(
             if (destroyed) return@runOnUiThread
             currentPerformanceInfo = null
             lastHudSnapshot = null
+            updateHdrBackgroundState(false)
             hudView?.clearHistory()
             configureDisplayItems()
             updateBatteryViewIfVisible()
@@ -1079,7 +1134,7 @@ class PerformanceOverlayManager(
     }
 
     private fun getOverlayBackgroundColor(): Int {
-        val alpha = prefConfig.perfOverlayBgOpacity.coerceIn(0, 100) * 255 / 100
+        val alpha = (effectiveBackgroundOpacity() * 255).toInt()
         return Color.argb(alpha, OVERLAY_BACKGROUND_RGB, OVERLAY_BACKGROUND_RGB, OVERLAY_BACKGROUND_RGB)
     }
 
@@ -1779,6 +1834,7 @@ class PerformanceOverlayManager(
     private fun applyStyleChange(style: PerfHudDensity, announce: Boolean) {
         if (prefConfig.perfOverlayStyle == style) return
         cancelOverlayInteraction()
+        migrateLegacyPositionForStyleChange()
         ++overlayStyleGeneration
         prefConfig.perfOverlayStyle = style
         prefConfig.writePreferences(activity)
@@ -1796,6 +1852,69 @@ class PerformanceOverlayManager(
             PerfHudDensity.CLASSIC -> R.string.perf_overlay_style_classic
         }
     )
+
+    /**
+     * Legacy custom positions are absolute margins written for one overlay size.
+     * Convert them once before a style changes dimensions; the style-independent
+     * ratio and guide state is then expanded with the new style insets and size.
+     */
+    private fun migrateLegacyPositionForStyleChange() {
+        val overlay = performanceOverlayView ?: return
+        val parent = overlay.parent as? View ?: return
+        if (isDraggingPerfOverlay || currentHudLayout == PerfHudLayout.DOCK ||
+            (isPortrait() && !hasRelativePosition()) || !hasCustomLegacyPosition()
+        ) return
+
+        // A hidden overlay has no laid-out bounds. Persisting ratios from zero would
+        // overwrite the legacy position, so leave it for a retry after layout.
+        if (!overlay.isLaidOut || overlay.width <= 0 || overlay.height <= 0 ||
+            parent.width <= 0 || parent.height <= 0
+        ) return
+
+        val sideInset = if (isHudStyle()) dp(HUD_EDGE_INSET_DP) else 0
+        val topInset = if (isStickyBar()) 0 else sideInset
+        val availableWidth = maxOf(
+            0, parent.width - parent.paddingLeft - parent.paddingRight - overlay.width
+        )
+        val availableHeight = maxOf(
+            0, parent.height - parent.paddingTop - parent.paddingBottom - overlay.height
+        )
+        val horizontal = inferLegacyAnchor(
+            overlay.left - parent.paddingLeft, availableWidth, sideInset, sideInset
+        )
+        val vertical = inferLegacyAnchor(
+            overlay.top - parent.paddingTop, availableHeight, topInset, sideInset
+        )
+
+        overlayPrefs.edit {
+            putBoolean("has_custom_position", true)
+            putFloat(KEY_RELATIVE_X, horizontal.ratio)
+            putFloat(KEY_RELATIVE_Y, vertical.ratio)
+            if (horizontal.guide != null) putString(KEY_GUIDE_X, horizontal.guide.name) else remove(KEY_GUIDE_X)
+            if (vertical.guide != null) putString(KEY_GUIDE_Y, vertical.guide.name) else remove(KEY_GUIDE_Y)
+        }
+    }
+
+    private fun hasCustomLegacyPosition(): Boolean =
+        overlayPrefs.getBoolean("has_custom_position", false) && !hasRelativePosition()
+
+    private data class LegacyAnchor(val ratio: Float, val guide: SnapGuide?)
+
+    /** Recognize persisted edge/center anchors; ratios carry free legacy positions. */
+    private fun inferLegacyAnchor(start: Int, max: Int, startInset: Int, endInset: Int): LegacyAnchor {
+        if (max <= 0) return LegacyAnchor(0.5f, SnapGuide.CENTER)
+        val end = (max - endInset).coerceIn(0, max)
+        val center = max / 2
+        val anchorTolerance = dp(2f)
+        val guide = when {
+            abs(start - center) <= anchorTolerance -> SnapGuide.CENTER
+            abs(start - startInset.coerceIn(0, max)) <= anchorTolerance -> SnapGuide.START
+            abs(start - end) <= anchorTolerance -> SnapGuide.END
+            else -> null
+        }
+        val ratio = (start.toFloat() / max).coerceIn(0f, 1f)
+        return LegacyAnchor(ratio, guide)
+    }
 
     /** 重新配置后立即用最近一帧数据刷新，避免切换样式后空白一秒。 */
     private fun refreshOverlayNow() {
@@ -1892,7 +2011,7 @@ class PerformanceOverlayManager(
         configureDisplayItems()
         hudView?.apply {
             setBaseTextSizePx(getAdaptiveTextSizePx(HUD_BASE_TEXT_SP))
-            setBackgroundOpacity(prefConfig.perfOverlayBgOpacity.coerceIn(0, 100) / 100f)
+            setBackgroundOpacity(effectiveBackgroundOpacity())
             accentColor = UiHelper.accentColor(activity)
         }
         applyHudPlacement(overlay, force = true)
@@ -2288,6 +2407,7 @@ class PerformanceOverlayManager(
         private const val KEY_GUIDE_Y = "guide_y"
         private const val FULL_MOON_TOLERANCE = 1.0 / 29.53
         private const val KEY_HUD_HINT_SHOWN = "hud_hint_shown"
+        private const val KEY_LAST_MODE_LOCKED = "last_mode_locked"
         private const val KEY_HUD_LONG_PRESS_USED = "hud_long_press_used"
         private const val KEY_LEGACY_ORIENTATION = "layout_orientation"
         private const val KEY_DEFAULT_ORIENTATION = "list_perf_overlay_orientation"

@@ -122,6 +122,7 @@ import com.limelight.binding.input.ControllerHandler
 import com.limelight.binding.input.DriverControllerShortcutStateMachine
 import com.limelight.binding.input.StartGestureReducer
 import com.limelight.binding.input.StartWheelAction
+import com.limelight.binding.input.StartWheelLayout
 import com.limelight.binding.input.driver.AbstractController
 import com.limelight.binding.input.driver.UsbDriverListener
 import com.limelight.binding.input.driver.UsbDriverService
@@ -190,6 +191,14 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
                     startKeyActionEnabled
                 )
             )
+        }
+    }
+    private val simulatorReturnRunnable = Runnable {
+        // Ends the fade of an item the stick has left, as the handler's own clock does in the stream.
+        if (simulatorUiState.inputPath == ControllerDiagnostics.InputPath.SYSTEM) {
+            applySystemReducerUpdate(systemSimulatorGesture.onSelectionExpired(SystemClock.uptimeMillis()))
+        } else {
+            applySimulatorUpdate(simulatorStateMachine.onSelectionExpired(SystemClock.uptimeMillis()))
         }
     }
     private val testCountdownRunnable = object : Runnable {
@@ -343,6 +352,7 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
 
     private fun resetShortcutTest() {
         simulatorHandler.removeCallbacks(simulatorLongPressRunnable)
+        simulatorHandler.removeCallbacks(simulatorReturnRunnable)
         simulatorStateMachine.reset()
         systemSimulatorGesture.reset()
         simulatorPressedFlags = 0
@@ -839,6 +849,7 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
         if (!shortcutTestActive) return
         if (simulatorInputSource != source) {
             simulatorHandler.removeCallbacks(simulatorLongPressRunnable)
+            simulatorHandler.removeCallbacks(simulatorReturnRunnable)
             simulatorStateMachine.reset()
             systemSimulatorGesture.reset()
             simulatorPressedFlags = 0
@@ -896,7 +907,8 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
                     simulatorUiState.leftStickX,
                     simulatorUiState.leftStickY,
                     simulatorUiState.rightStickX,
-                    simulatorUiState.rightStickY
+                    simulatorUiState.rightStickY,
+                    SystemClock.uptimeMillis()
                 )
             )
         }
@@ -926,25 +938,14 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
         } else {
             val startPressed = simulatorPressedFlags and ControllerPacket.PLAY_FLAG != 0
             val startWasPressed = previousFlags and ControllerPacket.PLAY_FLAG != 0
+            systemSimulatorGesture.recordPhysicalSticks(leftStickX, leftStickY, rightStickX, rightStickY)
+            // B dismisses the wheel inside the shared state machine, in either branch below.
             val update = when {
                 startPressed && !startWasPressed ->
                     systemSimulatorGesture.onStartDown(eventTimeMs, startKeyActionEnabled)
                 !startPressed && startWasPressed ->
-                    systemSimulatorGesture.onStartUp(
-                        eventTimeMs,
-                        buttonFlags = simulatorPressedFlags,
-                        leftStickX = leftStickX,
-                        leftStickY = leftStickY,
-                        rightStickX = rightStickX,
-                        rightStickY = rightStickY
-                    )
-                else -> systemSimulatorGesture.onInputSnapshot(
-                    simulatorPressedFlags,
-                    leftStickX,
-                    leftStickY,
-                    rightStickX,
-                    rightStickY
-                )
+                    systemSimulatorGesture.onStartUp(eventTimeMs, simulatorPressedFlags)
+                else -> systemSimulatorGesture.onButtonSnapshot(simulatorPressedFlags)
             }
             applySystemReducerUpdate(update)
             val selectionUpdate = systemSimulatorGesture.onSelection(
@@ -952,7 +953,8 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
                 leftStickY,
                 rightStickX,
                 rightStickY,
-                simulatorPressedFlags
+                simulatorPressedFlags,
+                SystemClock.uptimeMillis()
             )
             if (selectionUpdate.actions.isNotEmpty()) {
                 applySystemReducerUpdate(selectionUpdate)
@@ -970,7 +972,7 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
 
     private fun applySimulatorUpdate(update: DriverControllerShortcutStateMachine.Update) {
         var result = simulatorUiState.result
-        var wheelVisible = simulatorUiState.hintVisible || update.wheelVisible
+        var wheelVisible = simulatorUiState.hintVisible || update.wheel.visible
         for (action in update.actions) {
             when (action) {
                 DriverControllerShortcutStateMachine.Action.SCHEDULE_LONG_PRESS -> {
@@ -993,13 +995,13 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
                         wheelVisible = false
                         if (result == ShortcutSimulatorResult.HINT) result = ShortcutSimulatorResult.IDLE
                     }
+                DriverControllerShortcutStateMachine.Action.RETURN_STARTED -> {
+                    simulatorHandler.removeCallbacks(simulatorReturnRunnable)
+                    simulatorHandler.postDelayed(simulatorReturnRunnable, StartWheelLayout.RETURN_MS)
+                }
                 DriverControllerShortcutStateMachine.Action.UPDATE_SELECTION -> Unit
-                DriverControllerShortcutStateMachine.Action.TOGGLE_MOUSE_EMULATION ->
-                    result = ShortcutSimulatorResult.MOUSE_EMULATION
-                DriverControllerShortcutStateMachine.Action.TOGGLE_KEYBOARD ->
-                    result = ShortcutSimulatorResult.IDLE
-                DriverControllerShortcutStateMachine.Action.TOGGLE_PERFORMANCE ->
-                    result = ShortcutSimulatorResult.PERFORMANCE_OVERLAY
+                DriverControllerShortcutStateMachine.Action.COMMIT_ACTION ->
+                    result = simulatorResultFor(update.committedAction, result)
                 DriverControllerShortcutStateMachine.Action.OPEN_GAME_MENU -> {
                     result = ShortcutSimulatorResult.GAME_MENU
                     update.menuOpenRequestId?.let { requestId ->
@@ -1020,7 +1022,7 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
 
     private fun applySystemReducerUpdate(update: StartGestureReducer.Update) {
         var result = simulatorUiState.result
-        var wheelVisible = simulatorUiState.hintVisible || update.wheelVisible
+        var wheelVisible = simulatorUiState.hintVisible || update.wheel.visible
         for (action in update.actions) {
             when (action) {
                 StartGestureReducer.EventAction.SCHEDULE_LONG_PRESS -> {
@@ -1040,14 +1042,13 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
                     wheelVisible = false
                     if (result == ShortcutSimulatorResult.HINT) result = ShortcutSimulatorResult.IDLE
                 }
+                StartGestureReducer.EventAction.RETURN_STARTED -> {
+                    simulatorHandler.removeCallbacks(simulatorReturnRunnable)
+                    simulatorHandler.postDelayed(simulatorReturnRunnable, StartWheelLayout.RETURN_MS)
+                }
                 StartGestureReducer.EventAction.SELECTION_CHANGED -> Unit
                 StartGestureReducer.EventAction.COMMIT_ACTION -> {
-                    result = when (update.committedAction) {
-                        StartWheelAction.MOUSE -> ShortcutSimulatorResult.MOUSE_EMULATION
-                        StartWheelAction.PERFORMANCE -> ShortcutSimulatorResult.PERFORMANCE_OVERLAY
-                        StartWheelAction.MENU, StartWheelAction.KEYBOARD -> result
-                        StartWheelAction.CONTINUE, null -> ShortcutSimulatorResult.IDLE
-                    }
+                    result = simulatorResultFor(update.committedAction, result)
                 }
                 StartGestureReducer.EventAction.OPEN_GAME_MENU -> {
                     result = ShortcutSimulatorResult.GAME_MENU
@@ -1055,12 +1056,21 @@ class ControllerDiagnosticActivity : ThemedComponentActivity(), UsbDriverListene
                         systemSimulatorGesture.onGameMenuOpenResult(requestId, true)
                     }
                 }
-                StartGestureReducer.EventAction.EXIT_STREAM ->
-                    result = ShortcutSimulatorResult.EXIT_STREAM
             }
         }
         simulatorUiState = simulatorUiState.copy(result = result, hintVisible = wheelVisible)
         evaluateShortcutAttempt()
+    }
+
+    /** Collapses the wheel's items into the shortcut a test can recognize. */
+    private fun simulatorResultFor(
+        action: StartWheelAction?,
+        current: ShortcutSimulatorResult
+    ): ShortcutSimulatorResult = when (action) {
+        StartWheelAction.MOUSE -> ShortcutSimulatorResult.MOUSE_EMULATION
+        StartWheelAction.PERFORMANCE_TOGGLE -> ShortcutSimulatorResult.PERFORMANCE_OVERLAY
+        null -> ShortcutSimulatorResult.IDLE
+        else -> current
     }
 
     private fun evaluateShortcutAttempt() {
@@ -3442,39 +3452,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawControllerLabel
     drawContext.canvas.nativeCanvas.drawText(label, center.x, baseline, paint)
 }
 
-@Composable
-private fun ControllerKeyIndicator(label: String, pressed: Boolean) {
-    val accent = appAccentColor()
-    Surface(
-        color = accent.copy(alpha = if (pressed) 0.16f else 0.03f),
-        shape = CircleShape,
-        border = BorderStroke(
-            GameMenuDimens.surfaceStroke,
-            accent.copy(alpha = if (pressed) 0.55f else 0.12f)
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .background(
-                        if (pressed) accent else appAccentSoftColor(),
-                        CircleShape
-                    )
-            )
-            Text(
-                text = label,
-                color = if (pressed) accent else colorResource(R.color.game_menu_text_secondary),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
 
 @Composable
 private fun simulatorResultLabel(result: ShortcutSimulatorResult): String {

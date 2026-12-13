@@ -16,6 +16,14 @@
     "licenseFile": "asio-LICENSE.txt"
   },
   {
+    "id": "bootstrap-icons",
+    "name": "Bootstrap Icons",
+    "version": "v1.13.2 (xbox icon)",
+    "url": "https://github.com/twbs/icons",
+    "license": "MIT",
+    "licenseFile": "bootstrap-icons-LICENSE.txt"
+  },
+  {
     "id": "dxbc",
     "name": "dxbc",
     "version": "78ab59a8aaeb43cd1b0a5e91ba86722433a10b78",
@@ -102,6 +110,14 @@
     "url": "https://github.com/AlkaidLab/lsfg-vk-android-legacy/tree/d35751e42ca44e11c46c7c33243faf7f88087081/framegen",
     "license": "MIT",
     "licenseFile": "lsfg-vk-framegen-LICENSE.txt"
+  },
+  {
+    "id": "lucide-icons",
+    "name": "Lucide Icons",
+    "version": "git-branch vector snapshot",
+    "url": "https://github.com/lucide-icons/lucide",
+    "license": "ISC",
+    "licenseFile": "lucide-icons-LICENSE.txt"
   },
   {
     "id": "audio-haptics",

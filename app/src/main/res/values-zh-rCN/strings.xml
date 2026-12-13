@@ -98,6 +98,7 @@
     <string name="help"> 帮助 </string>
     <string name="delete_pc_msg"> 你确定要删除这台电脑？ </string>
     <string name="slow_connection_msg"> 与电脑连接过慢。\n 请降低码率。</string>
+    <string name="stream_network_unstable">网络不稳</string>
     <string name="poor_connection_msg"> 与电脑连接不良。</string>
     <string name="perf_overlay_decoder">解码器： %1$s</string>
     <string name="perf_overlay_incomingfps">网络接收帧数： %1$.2f FPS</string>
@@ -122,7 +123,7 @@
     <string name="quick_start_load_app_list_first">还没有应用缓存，正在打开应用列表先加载一次</string>
     <string name="error_desktop_special_app_unsupported">当前主机不支持桌面快速启动。请先打开应用列表加载一次，或升级 Foundation Sunshine。</string>
     <string name="error_vdd_unsupported">当前主机不支持虚拟显示器串流。</string>
-    <string name="error_vdd_unavailable">主机虚拟显示器驱动当前不可用。请安装或修复 ZakoVDD 后重试。</string>
+    <string name="error_vdd_unavailable">主机虚拟显示器驱动当前不可用。请在主机上安装或修复基地虚拟显示器后重试。</string>
     <string name="applist_quit_app"> 退出中 </string>
     <string name="applist_quit_success"> 成功退出串流 </string>
     <string name="applist_quit_fail"> 退出串流失败 </string>
@@ -138,9 +139,17 @@
     <string name="perf_overlay_locked">固定</string>
     <string name="game_menu_toggle_virtual_controller"> 虚拟手柄 </string>
     <string name="game_menu_toggle_host_keyboard"> 主机键盘 </string>
-    <string name="game_menu_toggle_mouse_on"> 手柄模拟鼠标-打开 </string>
-    <string name="game_menu_toggle_mouse_off"> 手柄模拟鼠标-关闭 </string>
+    <string name="game_menu_toggle_mouse_on">手柄鼠标已开启</string>
+    <string name="game_menu_toggle_mouse_off">已恢复手柄操作</string>
     <string name="game_menu_controller_mouse">手柄鼠标</string>
+    <string name="controller_mouse_hud_move">移动指针</string>
+    <string name="controller_mouse_hud_scroll">滚动</string>
+    <string name="controller_mouse_hud_left">左键</string>
+    <string name="controller_mouse_hud_right">右键</string>
+    <string name="controller_mouse_hud_drag">按住拖动</string>
+    <string name="controller_mouse_hud_precision">按住微调</string>
+    <string name="controller_mouse_hud_exit_wheel">长按 Start · 轮盘选「鼠标模拟」退出</string>
+    <string name="controller_mouse_hud_exit_menu">串流菜单 · 关闭「手柄鼠标」</string>
     <string name="title_controller_mouse_settings">手柄鼠标模式</string>
     <string name="summary_controller_mouse_settings">指针速度、滚动摇杆和十字键功能</string>
     <string name="controller_mouse_pointer_speed">指针速度</string>
@@ -236,6 +245,13 @@
     <string name="summary_fps_list">高帧数提升视频流流畅度，低帧数提升在低端设备中的串流体验。</string>
     <string name="title_seekbar_bitrate">串流码率</string>
     <string name="summary_seekbar_bitrate">高码率画质更清晰，但更占带宽；低码率适合较慢或不稳定的网络。画面卡顿时先降低码率，画质不够清晰且网络稳定时再提高；1080p60 可先从 10–20 Mbps 试起。</string>
+    <string name="title_dual_bitrate">双码率</string>
+    <string name="title_normal_bitrate">非流量网络码率</string>
+    <string name="title_metered_bitrate">流量网络码率</string>
+    <string name="summary_dual_bitrate_values">非流量 %1$s · 流量 %2$s</string>
+    <string name="bitrate_profile_normal">非流量网络</string>
+    <string name="bitrate_profile_metered">流量网络</string>
+    <string name="game_menu_bitrate_profile">当前档位：%1$s</string>
     <string name="title_adaptive_bitrate">智能码率</string>
     <string name="summary_adaptive_bitrate">根据丢包/延迟自动调节码率，优先由 Sunshine 服务端决策，不支持时回退到客户端本地控制器。</string>
     <string name="game_menu_adaptive_bitrate_tip">根据丢包/延迟自动调节码率，优先由 Sunshine 服务端决策。智能码率从基准码率开始，并围绕它动态调整；最低和最高范围由所选智能码率模式决定。</string>
@@ -286,9 +302,9 @@
     <string name="summary_checkbox_sync_touch_event_with_display">将触控更新按本机屏幕刷新节奏批量提交，可能使输入更稳定，也可能增加输入延迟。</string>
 
     <string name="title_checkbox_enable_keyboard_toggle_in_native_touch">多指键盘快捷手势</string>
-    <string name="summary_checkbox_enable_keyboard_toggle_in_native_touch">在直接触控模式下，同时用多根手指轻触以显示或隐藏 Android 屏幕键盘。</string>
+    <string name="summary_checkbox_enable_keyboard_toggle_in_native_touch">同时用多根手指轻触串流画面，显示或隐藏 Android 屏幕键盘。直接触控和触控板模式均可使用。</string>
     <string name="title_seekbar_keyboard_toggle_fingers_native_touch">键盘手势手指数</string>
-    <string name="summary_seekbar_keyboard_toggle_fingers_native_touch">直接触控模式下同时轻触的最少手指数；触控板模式固定为三指或更多。</string>
+    <string name="summary_seekbar_keyboard_toggle_fingers_native_touch">直接触控模式下同时轻触的最少手指数；兼容触控和触控板模式固定为三指或更多。</string>
 
     <string name="title_checkbox_multi_controller">将手柄识别为独立玩家</string>
     <string name="summary_checkbox_multi_controller">让主机分别识别每个已连接手柄；关闭后会将它们合并为一个手柄。</string>
@@ -302,15 +318,15 @@
     <string name="toast_zero_deadzone_warning" formatted="false">0% 死区会发送所有非零摇杆位移，手柄漂移可能导致意外移动。</string>
     <string name="title_checkbox_xb1_driver">Xbox 360/One USB 手柄驱动</string>
     <string name="summary_checkbox_xb1_driver">为缺少原生 Xbox 手柄支持的设备启用内置 USB 驱动。</string>
-    <string name="title_dualsense_direct_bluetooth">DualSense 系统蓝牙输出（实验性）</string>
+    <string name="title_dualsense_direct_bluetooth">DualSense 系统蓝牙输出</string>
     <string name="summary_dualsense_direct_bluetooth">直接使用 Android 12+ 已配对的 DualSense 输出振动、自适应扳机和灯光；输入仍由 Android 处理，具体可用性取决于系统 ROM。</string>
     <string name="toast_dualsense_bluetooth_permission_denied">需要“附近的设备”权限才能使用 DualSense 系统蓝牙输出。</string>
-    <string name="title_dualsense_wireless_bridge">DualSense 无线桥接（实验性）</string>
+    <string name="title_dualsense_wireless_bridge">DualSense 无线桥接</string>
     <string name="summary_dualsense_wireless_bridge">使用独立的外置 USB 蓝牙适配器，在串流时自动查找并连接一个 DualSense；该适配器不能同时交给 Android 系统蓝牙使用。</string>
     <string name="title_checkbox_usb_bind_all">覆盖 Android 原生手柄支持</string>
     <string name="summary_checkbox_usb_bind_all">强制 Moonlight 的 USB 驱动接管所有受支持的 Xbox 手柄。</string>
     <string name="title_checkbox_enable_start_key_menu">长按 Start 打开操作轮盘</string>
-    <string name="summary_checkbox_enable_start_key_menu">长按 Start 后选择串流菜单、手柄鼠标模式、键盘或性能统计；关闭则停用这组快捷操作。</string>
+    <string name="summary_checkbox_enable_start_key_menu">长按 Start 打开轮盘：摇杆或十字键指向八个入口之一，松开 Start 即执行。要取消，先把摇杆或十字键从入口上移开，等高亮消失后再松开 Start。关闭则停用这组快捷操作。</string>
     <string name="title_controller_diagnostic">手柄快捷键测试</string>
     <string name="summary_controller_diagnostic">学习并测试客户端手柄快捷键</string>
     <string name="controller_diag_title">手柄快捷键测试</string>
@@ -330,12 +346,26 @@
     <string name="controller_diag_path_system">Android 系统输入</string>
     <string name="controller_diag_path_usb_takeover">V+ USB 接管</string>
     <string name="controller_diag_path_unavailable">当前不可用</string>
-    <string name="usb_shortcut_hold_hint">十字键松开立即执行；摇杆选择后松开 Start</string>
-    <string name="start_hold_wheel_menu">串流菜单</string>
-    <string name="start_hold_wheel_mouse">鼠标模式</string>
-    <string name="start_hold_wheel_keyboard">屏幕键盘</string>
-    <string name="start_hold_wheel_performance">性能信息</string>
-    <string name="start_hold_wheel_continue">继续游戏</string>
+    <string name="usb_shortcut_hold_hint">摇杆或十字键指向八个入口之一，松开 Start 即执行；取消则先移开，等高亮消失后再松开 Start</string>
+    <!-- Start hold wheel: only item names live on the wheel; the hint below it is its whole legend -->
+    <string name="start_wheel_item_menu">串流菜单</string>
+    <string name="start_wheel_item_mouse">鼠标模拟</string>
+    <string name="start_wheel_item_keyboard">屏幕键盘</string>
+    <string name="start_wheel_item_perf_show">显示图层</string>
+    <string name="start_wheel_item_perf_hide">隐藏图层</string>
+    <string name="start_wheel_item_disconnect">断开串流</string>
+    <string name="start_wheel_disconnecting">正在断开串流</string>
+    <string name="start_wheel_control_run">执行</string>
+    <string name="start_wheel_hint_cancel">高亮消失后再松开即取消</string>
+    <string name="start_wheel_control_cancel">取消</string>
+    <string name="start_wheel_item_gyro">体感助手</string>
+    <string name="start_wheel_item_game_bar">游戏栏</string>
+    <string name="start_wheel_item_win">Win 键</string>
+    <string name="start_wheel_toast_perf_floating">性能图层：悬浮</string>
+    <string name="start_wheel_toast_perf_locked">性能图层：固定</string>
+    <string name="start_wheel_toast_perf_hidden">性能图层：隐藏</string>
+    <string name="start_wheel_toast_gyro_on">体感助手已开启</string>
+    <string name="start_wheel_toast_gyro_off">体感助手已关闭</string>
     <string name="controller_diag_simulator_title">快捷键测试</string>
     <string name="controller_diag_simulator_summary">长按 Start，或按 Start + Select + LB + RB。</string>
     <string name="controller_diag_test_label">测试</string>
@@ -356,11 +386,11 @@
     <string name="controller_diag_no_buttons_pressed">未按下按键</string>
     <string name="controller_diag_available_shortcuts">可用快捷键</string>
     <string name="controller_diag_shortcut_menu_title">游戏菜单</string>
-    <string name="controller_diag_shortcut_menu_system">长按 Start，轮盘出现后点按十字键上。</string>
-    <string name="controller_diag_shortcut_menu_usb">长按 Start，轮盘出现后点按十字键上。</string>
+    <string name="controller_diag_shortcut_menu_system">长按 Start，轮盘出现后按住十字键上，再松开 Start 即打开菜单。</string>
+    <string name="controller_diag_shortcut_menu_usb">长按 Start，轮盘出现后按住十字键上，再松开 Start 即打开菜单。</string>
     <string name="controller_diag_shortcut_menu_pending">开始测试后会识别输入路径，并测试这个快捷键。</string>
     <string name="controller_diag_shortcut_mouse_title">鼠标模式</string>
-    <string name="controller_diag_shortcut_mouse_usb">长按 Start，轮盘出现后点按十字键右。</string>
+    <string name="controller_diag_shortcut_mouse_usb">长按 Start，轮盘出现后按住十字键右，再松开 Start 即切换鼠标模拟。</string>
     <string name="controller_diag_shortcut_exit_title">退出串流</string>
     <string name="controller_diag_shortcut_exit_summary">同时按下 Start、Select、LB 和 RB。</string>
     <string name="controller_diag_shortcut_performance_title">切换性能显示/隐藏</string>
@@ -536,7 +566,7 @@
     <string name="summary_disable_frame_drop"> 可能会减少在一些设备上的卡顿，但会增加延迟。 </string>
     <string name="title_video_format">视频编解码器</string>
     <string name="summary_video_format">不确定怎么选？请使用自动。大多数现代设备推荐 HEVC，通常能兼顾画质、带宽和 HDR；主机与设备都支持时，AV1 同等画质通常更省带宽，但部分设备解码延迟可能更高；H.264 兼容性最好，但需要更多带宽且不支持 HDR。</string>
-    <string name="title_enable_hdr">启用 HDR（实验性）</string>
+    <string name="title_enable_hdr">启用 HDR</string>
     <string name="summary_enable_hdr">在游戏、主机编码器和本设备均支持时启用 HDR 串流。串流菜单中的 HDR 开关用于切换 Windows HDR。</string>
     <string name="title_enable_hdr_high_brightness">HDR 使用屏幕最高亮度</string>
     <string name="summary_enable_hdr_high_brightness">HDR 串流期间把本机屏幕设为最高亮度，这会增加耗电与发热。</string>
@@ -622,7 +652,7 @@
     <string name="sunshine_webui_auth_pass_hint">密码</string>
     <string name="about_dialog_official_site">访问官网</string>
     <string name="pcview_menu_header_unknown">刷新中</string>
-    <string name="pcview_menu_header_offline">离线</string>
+    <string name="pcview_menu_header_offline">当前未连通</string>
     <string name="pcview_menu_header_online">在线</string>
     <string name="resolution_prefix_native">原生</string>
     <string name="text_native_res_dialog">流媒体服务器可能不支持原始分辨率或者 FPS。您可能需要手动为主机配置匹配的自定义显示模式。
@@ -773,7 +803,7 @@
 \n
 \n尝试禁用 HDR 模式、更改流分辨率或更改主机 PC 的显示分辨率。</string>
     <string name="summary_full_range">请求主机发送全范围视频，并按全范围解码。仅在有限/全范围不匹配导致画面发灰、暗部压死或亮部细节丢失时尝试；此设置与 HDR 无关。</string>
-    <string name="title_full_range">强制全范围色彩（实验性）</string>
+    <string name="title_full_range">强制全范围色彩</string>
     <string name="pair_pairing_help">如果你的主机运行的是 Sunshine，那请前往Sunshine的网页界面输入PIN码。</string>
     <string name="pcview_menu_eol">NVIDIA GameStream 终止服务</string>
     <string name="perf_overlay_hostprocessinglatency">主机处理延迟最小值/最大值/平均值: %1$.1f/%2$.1f/%3$.1f ms</string>
@@ -782,10 +812,10 @@
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">强制使用手柄触摸板来控制主机鼠标，即使在使用触摸板模拟游戏板时也是如此。</string>
     <string name="title_checkbox_gamepad_motion_sensors">允许使用手柄的运动传感器</string>
     <string name="summary_checkbox_gamepad_motion_sensors">使支持的主机能够在模拟具有运动传感器的游戏手柄时请求运动传感器数据。如果在游戏中未使用运动传感器，禁用可能会略微降低电源和网络使用量。</string>
-    <string name="summary_checkbox_gamepad_motion_sensors_android12">Android 12/12L 实验性功能，默认关闭。手柄断连时可能触发系统崩溃，仅用于测试。</string>
+    <string name="summary_checkbox_gamepad_motion_sensors_android12">Android 12/12L 默认关闭。手柄断连时可能触发系统崩溃。</string>
     <string name="title_gamepad_motion_sensors_android12_experimental">要在 Android 12/12L 上启用手柄运动传感器吗？</string>
-    <string name="message_gamepad_motion_sensors_android12_experimental">Android 12/12L 在启用此功能后处理手柄断连时可能崩溃，串流也可能中断。仅在测试此兼容路径时继续。</string>
-    <string name="videoformat_av1always">首选 AV1（实验性）</string>
+    <string name="message_gamepad_motion_sensors_android12_experimental">Android 12/12L 在启用此功能后处理手柄断连时可能崩溃，串流也可能中断。是否继续？</string>
+    <string name="videoformat_av1always">首选 AV1</string>
     <string name="videoformat_h264always">首选 H.264</string>
     <string name="toast_controller_type_changed">游戏手柄类型可能会因运动传感器模拟而改变</string>
     <string name="summary_checkbox_gamepad_motion_fallback">当手柄无法提供运动数据时，用当前 Android 设备的传感器模拟手柄运动；主机可能会将手柄识别为 PlayStation 手柄。</string>
@@ -823,7 +853,8 @@
     <string name="summary_import_super_config">导入自定义按钮的和串流内设置的配置文件。</string>
     <string name="summary_merge_super_config">将新的配置的按键合并到现有配置中。</string>
     <string name="title_crown_config_management">管理 Crown 配置</string>
-    <string name="summary_crown_config_management">创建、选择、导入、导出或合并屏幕控制与触控配置。</string>
+    <string name="summary_crown_config_management">在这里选择、导入、导出或合并配置。新建请在串流中打开“王冠 → 切换配置 → 布局”。</string>
+    <string name="crown_profile_created">已创建“%1$s”，可在配置列表中切换。</string>
     <string name="summary_crown_config_management_with_count">%1$d 套配置可切换</string>
     <string name="summary_crown_enabled_state">%1$s · %2$d 个控件 · 已适配当前串流</string>
     <string name="summary_crown_current_profile">启用王冠输入时使用的配置。</string>
@@ -940,7 +971,7 @@
 
     <!-- Tip strings -->
     <string name="tip_esc_exit">💡 串流小课堂：使用"退出"按钮可以快速完全地退出串流，让屏幕恢复到串流前的状态哦～</string>
-    <string name="tip_double_tap_mouse">💡 串流小课堂：主机列表页面长按顶部空白区域可以下载当前涩图呢～</string>
+    <string name="tip_double_tap_mouse">💡 串流小课堂：主机列表页面长按顶部空白区域可以保存当前背景图片。</string>
     <string name="tip_long_press_controller">💡 串流小课堂：长按应用可以选择使用虚拟显示器串流，超方便的！</string>
     <string name="tip_volume_keys">💡 串流小课堂：建议使用5GHz WiFi获得更好体验，网速飞起来～</string>
     <string name="tip_wallpaper_change">💡 串流小课堂：壁纸API选项可以设置随机壁纸来源的API，也可以是单张图片地址哦</string>
@@ -1213,8 +1244,8 @@
     <string name="image_download_failed_with_error">图片下载失败: %1$s</string>
     <string name="image_not_loaded_please_retry">图片未加载，请稍后再试</string>
     <string name="image_invalid">图片无效</string>
-    <string name="image_saved_successfully">涩图成功保存到了系统目录(Pictures/vplus)</string>
-    <string name="image_save_failed_with_error">涩图保存失败: %1$s</string>
+    <string name="image_saved_successfully">图片成功保存到：Pictures/vplus</string>
+    <string name="image_save_failed_with_error">图片保存失败：%1$s</string>
     <string name="config_save_failed">配置保存失败</string>
     <string name="scene_config_applied">已应用场景%1$d配置: %2$dx%3$d@%4$dFPS %5$.2fMbps %6$s HDR %7$s</string>
     <string name="scene_not_configured">场景%1$d未配置</string>
@@ -1250,7 +1281,7 @@
 
     <!-- 输出缓冲区队列大小 -->
     <string name="title_seekbar_output_buffer_queue_limit">解码帧队列</string>
-    <string name="summary_seekbar_output_buffer_queue_limit">控制渲染前可排队的解码帧数上限。较小值可降低延迟但可能导致丢帧，较大值可提升流畅度但会增加延迟。⚠️ 设为1帧可能在部分设备上导致崩溃。默认值：2。</string>
+    <string name="summary_seekbar_output_buffer_queue_limit">「自动」感知串流节奏的细微变化，自适应调校，让画面流畅、操控跟手。\n手动设为 1 帧时，部分设备的画面可能不稳定。</string>
     <string name="suffix_seekbar_output_buffer_queue_limit">帧</string>
 
     <!-- 屏幕组合模式 -->
@@ -1387,8 +1418,6 @@
     <string name="layout_pc_view_cd_0a468">场景3</string>
     <string name="layout_pc_view_cd_94f3b">场景4</string>
     <string name="layout_pc_view_cd_4b18b">场景5</string>
-    <string name="layout_address_list_item_text_12b27">本地网络</string>
-    <string name="layout_address_list_item_cd_30f7d">连接</string>
     <string name="layout_config_item_text_c8ce4">重命名</string>
     <string name="layout_config_item_text_2f4aa">删除</string>
     <string name="layout_custom_dialog_text_c9831">启用王冠</string>
@@ -1621,6 +1650,7 @@
     <string name="wheel_alignment_title">对齐方式</string>
     <string name="wheel_alignment_center">分区中线朝上</string>
     <string name="wheel_alignment_edge">分区边线朝上</string>
+    <string name="wheel_trigger_size">触发按钮大小</string>
     <string name="page_section_key_values">按键值设置</string>
     <string name="page_label_combo_keys">组合按键</string>
     <string name="page_label_coord_x">X 坐标</string>
@@ -1868,6 +1898,7 @@
     <string name="crown_store_profile_active">当前使用</string>
     <string name="crown_store_legacy_tool_summary">从旧版 .mdat 文件恢复王冠配置。</string>
     <string name="crown_store_action_open">打开</string>
+    <string name="crown_store_action_edit">编辑</string>
     <string name="crown_store_action_import_package">导入分享包</string>
     <string name="crown_store_action_refresh">刷新一下</string>
     <string name="crown_store_search_hint">搜索王冠</string>
@@ -1894,7 +1925,7 @@
     <string name="crown_store_action_back">返回</string>
     <string name="crown_store_empty_state_title">这里还没有王冠</string>
     <string name="crown_store_empty_state_message">等配置被合并进 GitHub Store 后，就会乖乖出现在这里。</string>
-    <string name="crown_store_my_empty_message">还没有本地配置。导入或创建一套王冠配置后，它会显示在这里。</string>
+    <string name="crown_store_my_empty_message">可以在这里导入配置，也可以进入串流，在“王冠 → 切换配置 → 布局”中新建。</string>
     <string name="crown_store_local_tools">本地小工具</string>
     <string name="crown_store_action_use_profile">使用这套配置</string>
     <string name="crown_store_layout_basis">适配：%1$s</string>
@@ -2048,16 +2079,15 @@
     <string name="wheel_select_group_title">选择一个组按键</string>
     <string name="wheel_new_group_created">新组按键已创建并关联，请进行配置</string>
     <string name="wheel_section_title">分区 %1$d</string>
-    <string name="easytier_panel_title">EasyTier 控制面板</string>
-    <string name="easytier_status_running">服务正在运行</string>
-    <string name="easytier_status_stopped">服务未运行或正在连接</string>
-    <string name="easytier_pill_running">运行</string>
-    <string name="easytier_pill_idle">空闲</string>
+    <string name="easytier_panel_title">手动组网</string>
+    <string name="easytier_start_manual">启动组网</string>
+    <string name="easytier_status_running">手动组网服务运行中</string>
     <string name="easytier_tab_status">状态</string>
     <string name="easytier_tab_config">配置</string>
     <string name="easytier_refresh_status">刷新状态</string>
-    <string name="easytier_service_not_running">服务未运行或正在连接…</string>
     <string name="easytier_refresh_hint">请点击刷新按钮获取最新状态。</string>
+    <string name="easytier_status_waiting">正在等待 EasyTier 网络信息。</string>
+    <string name="easytier_stop_failed">EasyTier 停止失败，请再次点击停止重试。</string>
     <string name="easytier_local_info">本机信息</string>
     <string name="easytier_hostname">主机名：</string>
     <string name="easytier_virtual_ip">虚拟 IP：</string>
@@ -2074,10 +2104,17 @@
     <string name="easytier_manager_uninitialized">EasyTier Manager尚未初始化</string>
     <string name="easytier_native_libraries_unavailable">当前安装包未包含适用于本应用运行架构的 EasyTier 本地库，无法使用 EasyTier。</string>
     <string name="easytier_starting">EasyTier服务正在启动…</string>
-    <string name="easytier_vpn_permission_required">需要VPN权限才能启动服务。</string>
+    <string name="easytier_vpn_permission_required">仅手动组网需要 VPN 权限。</string>
     <string name="easytier_status_refreshed">状态已刷新</string>
     <string name="easytier_stopped">EasyTier服务已停止</string>
-    <string name="easytier_config_saved">配置已保存，服务已根据新配置重新初始化。</string>
+    <string name="easytier_config_saved">配置已保存。</string>
+    <string name="easytier_auto_start">打开 Moonlight 时启动手动组网</string>
+    <string name="easytier_quick_tile">启用 ET 系统磁贴</string>
+    <string name="easytier_tile_name">手动组网 (EasyTier)</string>
+    <string name="easytier_tile_needs_consent">请先在 Moonlight 中手动启动一次 ET，并允许 VPN 连接。</string>
+    <string name="easytier_tile_hint">请在系统快捷设置的编辑页添加 EasyTier 磁贴。</string>
+    <string name="easytier_tile_unavailable">系统快捷设置暂不可用，可在 Moonlight 内启停 EasyTier。</string>
+    <string name="easytier_start_failed">EasyTier 启动失败，请检查 ET 配置。</string>
     <string name="easytier_show_advanced_flags">显示高级功能标志</string>
     <string name="easytier_hide_advanced_flags">隐藏高级功能标志</string>
     <string name="easytier_loading">获取中…</string>
@@ -2535,4 +2572,76 @@
     <string name="perf_sheet_previous_page">上一页</string>
     <string name="perf_sheet_next_page">下一页</string>
     <string name="perf_sheet_settings">设置</string>
+    <!-- Special key panel: matrix view, reorder, import/share -->
+    <string name="special_key_action_grid">矩阵视图</string>
+    <string name="special_key_action_list">列表视图</string>
+    <string name="special_key_action_add">添加</string>
+    <string name="special_key_action_delete">删除</string>
+    <string name="special_key_action_reorder">排序</string>
+    <string name="special_key_action_done">完成</string>
+    <string name="special_key_action_import">导入</string>
+    <string name="special_key_action_share">分享</string>
+    <string name="special_key_reorder_hint">长按拖动调整顺序；手柄：A 选中，方向键移动，A 放置，B 取消</string>
+    <string name="special_key_reorder_picked_hint">已选中：按 A 放置，B 取消</string>
+    <string name="special_key_empty_hint">暂无特殊按键，点击「添加」创建。</string>
+    <string name="dialog_title_edit_custom_key">编辑特殊按键</string>
+    <string name="dialog_hint_short_label">短标题（可选）</string>
+    <string name="special_key_import_title">导入特殊按键</string>
+    <string name="special_key_import_scan">扫描二维码</string>
+    <string name="special_key_import_gallery">选择二维码图片</string>
+    <string name="special_key_import_paste">粘贴导入文本</string>
+    <string name="special_key_import_paste_hint">在此粘贴导入文本</string>
+    <string name="special_key_import_preview_title">导入预览</string>
+    <string name="special_key_import_preview_count">%1$d 个按键</string>
+    <string name="special_key_import_choose_strategy">选择导入方式…</string>
+    <string name="special_key_import_strategy_title">导入方式</string>
+    <string name="special_key_import_merge">合并</string>
+    <string name="special_key_import_merge_description">保留现有按键，仅追加新按键</string>
+    <string name="special_key_import_update">更新同名项</string>
+    <string name="special_key_import_update_description">更新名称与键码相同的条目</string>
+    <string name="special_key_import_duplicate">新建副本</string>
+    <string name="special_key_import_duplicate_description">以副本导入，允许同名共存</string>
+    <string name="special_key_import_replace">替换全部</string>
+    <string name="special_key_import_replace_description">清空现有按键并导入该分享包，不可撤销</string>
+    <string name="special_key_import_replace_confirm_title">确定替换全部按键？</string>
+    <string name="special_key_import_replace_confirm">替换全部现有特殊按键</string>
+    <string name="special_key_import_success">已导入 %1$d 个按键</string>
+    <string name="special_key_import_invalid">导入内容无效</string>
+    <string name="special_key_import_invalid_empty">导入内容为空</string>
+    <string name="special_key_import_invalid_json">导入内容格式错误</string>
+    <string name="special_key_import_invalid_type">不支持的导入类型</string>
+    <string name="special_key_import_invalid_version">不支持的分享包版本</string>
+    <string name="special_key_import_invalid_count">分享包按键数量超出限制</string>
+    <string name="special_key_import_invalid_name">按键名称为空或过长</string>
+    <string name="special_key_import_invalid_short_label">短标题过长</string>
+    <string name="special_key_import_invalid_keys">每个按键需要 1-8 个键码</string>
+    <string name="special_key_import_invalid_keycode">键码无效</string>
+    <string name="special_key_import_invalid_qr">二维码无效或已损坏</string>
+    <string name="special_key_share_title">分享特殊按键</string>
+    <string name="special_key_share_all">分享全部</string>
+    <string name="special_key_share_selected">分享选中项</string>
+    <string name="special_key_share_qr_title">特殊按键二维码</string>
+    <string name="special_key_share_qr_too_large">内容过长，无法生成二维码，已复制导入文本</string>
+    <string name="special_key_share_image">分享图片</string>
+    <string name="special_key_save_image">保存到相册</string>
+    <string name="special_key_copy_text">复制导入文本</string>
+    <string name="special_key_text_copied">导入文本已复制</string>
+    <string name="special_key_qr_saved">二维码已保存到相册</string>
+    <string name="special_key_qr_save_failed">二维码保存失败</string>
+    <string name="special_key_qr_permission_retry">请授予存储权限后重试</string>
+    <string name="special_key_pack_default_name">特殊按键</string>
+    <!-- Special key panel: selection mode & edit hint -->
+    <string name="special_key_selected_count">已选 %1$d 项</string>
+    <string name="special_key_select_all">全选</string>
+    <string name="special_key_delete_success">已删除 %1$d 个按键</string>
+    <string name="special_key_edit_hint">不修改按键组合时，原有键码保持不变</string>
+    <!-- Special key panel: edit mode -->
+    <string name="special_key_action_edit">编辑</string>
+    <string name="special_key_edit_mode_hint">拖动调整顺序 · 点按编辑 · − 移除</string>
+    <string name="special_key_key_removed">已移除 %1$s</string>
+    <!-- Special key panel: remove badge a11y -->
+    <string name="special_key_remove_badge">移除</string>
+    <!-- Special key panel: import result stats -->
+    <string name="special_key_import_result">新增 %1$d 个，更新 %2$d 个</string>
+    <!-- Special key panel: list edit hint -->
 </resources>

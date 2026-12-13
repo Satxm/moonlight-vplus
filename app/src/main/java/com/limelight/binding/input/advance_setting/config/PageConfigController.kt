@@ -1,11 +1,17 @@
 package com.limelight.binding.input.advance_setting.config
 
+import android.app.AlertDialog
 import android.content.ContentValues
 import android.content.Context
-import android.content.SharedPreferences
+import android.os.SystemClock
 import android.preference.PreferenceManager
+import android.database.sqlite.SQLiteException
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -13,6 +19,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
+import com.limelight.utils.AppDialogStyler
 import com.limelight.utils.AppSwitchStyle
 
 import com.limelight.Game // 确保导入 Game 类
@@ -32,6 +39,9 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
 
     private var pageConfig: SuperPageLayout
     var currentConfigId: Long = 0L
+    var sessionConfigId: Long? = null
+        private set
+    private val preferences = PreferenceManager.getDefaultSharedPreferences(context)
     private var selectedProfileName: TextView
     private var selectedProfileSummary: TextView
     private var selectedProfileThumbnail: CrownThumbnailView
@@ -52,49 +62,10 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
         pageConfig.findViewById<View>(R.id.config_profile_picker).setOnClickListener { openConfigPicker() }
         bindConfigSegments()
 
-        //新增布局按钮
-        pageConfig.findViewById<View>(R.id.add_config_button).setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View) {
-                val pageWindow = LayoutInflater.from(context).inflate(R.layout.page_window, null) as SuperPageLayout
-                val title = pageWindow.findViewById<TextView>(R.id.window_title)
-                title.text = getCrownDialogTitle(R.string.crown_profile_name_title)
-                val editText = pageWindow.findViewById<EditText>(R.id.window_edittext)
-                //窗口确认按钮
-                pageWindow.findViewById<View>(R.id.window_confirm).setOnClickListener(object : View.OnClickListener {
-                    override fun onClick(v: View) {
-                        val configName = editText.text.toString()
-                        if (!configName.matches("^.{1,10}$".toRegex())) {
-                            Toast.makeText(context, context.getString(R.string.crown_profile_name_error), Toast.LENGTH_SHORT).show()
-                            return
-                        }
-                        val contentValues = ContentValues()
-                        contentValues.put(COLUMN_LONG_CONFIG_ID, System.currentTimeMillis())
-                        contentValues.put(COLUMN_STRING_CONFIG_NAME, configName)
-                        contentValues.put(COLUMN_BOOLEAN_TOUCH_ENABLE, true.toString())
-                        contentValues.put(COLUMN_BOOLEAN_TOUCH_MODE, true.toString())
-                        contentValues.put(COLUMN_INT_TOUCH_SENSE, 100)
-                        //保存到数据库中
-                        controllerManager.superConfigDatabaseHelper!!.insertConfig(contentValues)
-                        returnPrePage(pageWindow.lastPage!!)
-                        loadAllConfigToSpinner()
-                        loadCurrentConfig()
-                    }
-                })
-                //窗口取消按钮
-                pageWindow.findViewById<View>(R.id.window_cancel).setOnClickListener(object : View.OnClickListener {
-                    override fun onClick(v: View) {
-                        returnPrePage(pageWindow.lastPage!!)
-                    }
-                })
-                controllerManager.superPagesController!!.openNewPage(pageWindow)
-            }
-        })
-        //重命名布局按钮
-        pageConfig.findViewById<View>(R.id.rename_config_button).setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View) {
-                openRenameDialog()
-            }
-        })
+        pageConfig.findViewById<View>(R.id.add_config_button).setOnClickListener { openProfileNameDialog() }
+        pageConfig.findViewById<View>(R.id.rename_config_button).setOnClickListener {
+            if (currentConfigId != 0L) openProfileNameDialog(currentConfigId)
+        }
         //删除布局按钮
         pageConfig.findViewById<View>(R.id.delete_config_button).setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View) {
@@ -107,25 +78,26 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
                 pageWindow.findViewById<View>(R.id.window_confirm).setOnClickListener(object : View.OnClickListener {
                     override fun onClick(v: View) {
                         if (currentConfigId == 0L) {
-                            returnPrePage(pageWindow.lastPage!!)
+                            controllerManager.superPagesController!!.returnToPreviousPage(pageWindow)
                             return
                         }
                         controllerManager.superConfigDatabaseHelper!!.deleteConfig(currentConfigId)
-                        val editor = PreferenceManager.getDefaultSharedPreferences(context).edit()
-                        editor.putLong(CURRENT_CONFIG_KEY, 0L)
-                        editor.apply()
+                        if (preferences.getLong(CURRENT_CONFIG_KEY, 0L) == currentConfigId) {
+                            preferences.edit().putLong(CURRENT_CONFIG_KEY, 0L).apply()
+                        }
+                        sessionConfigId = null
                         loadAllConfigToSpinner()
                         loadCurrentConfig()
-                        returnPrePage(pageWindow.lastPage!!)
+                        controllerManager.superPagesController!!.returnToPreviousPage(pageWindow)
                     }
                 })
                 //窗口取消按钮
                 pageWindow.findViewById<View>(R.id.window_cancel).setOnClickListener(object : View.OnClickListener {
                     override fun onClick(v: View) {
-                        returnPrePage(pageWindow.lastPage!!)
+                        controllerManager.superPagesController!!.returnToPreviousPage(pageWindow)
                     }
                 })
-                controllerManager.superPagesController!!.openNewPage(pageWindow)
+                controllerManager.superPagesController!!.openNewPage(pageWindow, fitToViewport = true)
             }
         })
 
@@ -183,7 +155,6 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
             .setOnClickListener { showConfigSection(CONFIG_SECTION_TOUCH) }
         pageConfig.findViewById<View>(R.id.crown_config_segment_feedback)
             .setOnClickListener { showConfigSection(CONFIG_SECTION_FEEDBACK) }
-        showConfigSection(CONFIG_SECTION_TOUCH)
     }
 
     private fun showConfigSection(section: Int) {
@@ -229,22 +200,27 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
             if (!choice.isSelectable || choice.configId == currentConfigId) {
                 return@showCrownConfigPicker
             }
-            PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .putLong(CURRENT_CONFIG_KEY, choice.configId)
-                .apply()
-            initConfig()
+            switchDirectlyToConfig(choice.configId)
         }, { })
     }
 
     fun switchDirectlyToConfig(targetId: Long) {
         // A deleted binding disables only this action. Never select by name or fall back.
-        if (currentConfigId == targetId
-            || !controllerManager.superConfigDatabaseHelper!!.queryAllConfigIds().contains(targetId)) {
+        if (currentConfigId == targetId || !controllerManager.superConfigDatabaseHelper!!.configExists(targetId)) {
             return
         }
-        PreferenceManager.getDefaultSharedPreferences(context).edit()
-            .putLong(CURRENT_CONFIG_KEY, targetId).apply()
+        sessionConfigId = null
+        preferences.edit().putLong(CURRENT_CONFIG_KEY, targetId).apply()
         initConfig()
+    }
+
+    /** Select for this Game only. A manual profile switch still changes the user's default. */
+    fun switchToSessionConfig(targetId: Long): Boolean {
+        loadAllConfigToSpinner()
+        if (targetId !in configIds) return false
+        sessionConfigId = targetId
+        if (currentConfigId != targetId) loadCurrentConfig()
+        return currentConfigId == targetId
     }
 
     /** Returns the effective touch state of the currently selected Crown profile. */
@@ -270,21 +246,17 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
     }
 
     fun setVibrationEnabled(enabled: Boolean) {
-        val configId = PreferenceManager.getDefaultSharedPreferences(context)
-            .getLong(CURRENT_CONFIG_KEY, currentConfigId)
         val values = ContentValues()
         values.put(COLUMN_BOOLEAN_GAME_VIBRATOR, enabled.toString())
         values.put(COLUMN_BOOLEAN_BUTTON_VIBRATOR, enabled.toString())
-        controllerManager.superConfigDatabaseHelper!!.updateConfig(configId, values)
+        controllerManager.superConfigDatabaseHelper!!.updateConfig(currentConfigId, values)
         controllerManager.elementController!!.setGameVibrator(enabled)
         controllerManager.elementController!!.setButtonVibrator(enabled)
     }
 
     private fun isBooleanConfigEnabled(column: String): Boolean {
-        val configId = PreferenceManager.getDefaultSharedPreferences(context)
-            .getLong(CURRENT_CONFIG_KEY, currentConfigId)
         return java.lang.Boolean.parseBoolean(controllerManager.superConfigDatabaseHelper!!
-            .queryConfigAttribute(configId, column, false.toString()) as String?)
+            .queryConfigAttribute(currentConfigId, column, false.toString()) as String?)
     }
 
     val directSwitchTargetIds: List<Long>
@@ -297,8 +269,21 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
         }
 
     private fun loadCurrentConfig() {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        currentConfigId = sharedPreferences.getLong(CURRENT_CONFIG_KEY, 0L)
+        sessionConfigId = sessionConfigId?.takeIf { it in configIds }
+        val nextId = sessionConfigId ?: preferences.getLong(CURRENT_CONFIG_KEY, 0L).takeIf { it in configIds } ?: 0L
+        if (currentConfigId != nextId) {
+            // Cancel the old touch targets before a new touch mode or keyboard handler is installed.
+            // Momentary keys and sticks release on CANCEL. Toggled keys release when the elements are removed.
+            val layer = (context as Game).findViewById<View>(R.id.layer_2_element)
+            val now = SystemClock.uptimeMillis()
+            val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+            try {
+                layer?.dispatchTouchEvent(cancel)
+            } finally {
+                cancel.recycle()
+            }
+        }
+        currentConfigId = nextId
         loadMouseEnable()
         loadMouseMode()
         val applyInputSettings = (context as Game).shouldApplyCrownInputProfile(currentConfigId)
@@ -533,66 +518,89 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
 
     /** Returns the profile name used by the Crown panel header. */
     fun getCurrentConfigName(): String {
-        val configId = PreferenceManager.getDefaultSharedPreferences(context)
-            .getLong(CURRENT_CONFIG_KEY, currentConfigId)
         return controllerManager.superConfigDatabaseHelper!!
-            .queryConfigAttribute(configId, COLUMN_STRING_CONFIG_NAME, "default") as String
+            .queryConfigAttribute(currentConfigId, COLUMN_STRING_CONFIG_NAME, "default") as String
     }
 
     /** Returns the number of controls in the profile used by the Crown panel header. */
     fun getCurrentElementCount(): Int {
-        val configId = PreferenceManager.getDefaultSharedPreferences(context)
-            .getLong(CURRENT_CONFIG_KEY, currentConfigId)
         return controllerManager.superConfigDatabaseHelper!!
-            .queryAllElementIds(configId).size
+            .queryAllElementIds(currentConfigId).size
     }
 
-    /**
-     * 打开重命名当前配置的对话框
-     */
-    fun openRenameDialog() {
-        val pageWindow = LayoutInflater.from(context).inflate(R.layout.page_window, null) as SuperPageLayout
-        val title = pageWindow.findViewById<TextView>(R.id.window_title)
-        title.text = getCrownDialogTitle(R.string.crown_profile_name_title)
-        val editText = pageWindow.findViewById<EditText>(R.id.window_edittext)
-
-        // 获取当前选中的配置名称
-        val currentName = getCurrentConfigName()
-        editText.setText(currentName)
-
-        //窗口确认按钮
-        pageWindow.findViewById<View>(R.id.window_confirm).setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View) {
-                if (currentConfigId == 0L) {
-                    returnPrePage(pageWindow.lastPage!!)
-                    return
+    private fun openProfileNameDialog(renameId: Long? = null) {
+        val builder = AlertDialog.Builder(context, R.style.AppDialogStyle)
+        val content = LayoutInflater.from(builder.context).inflate(R.layout.dialog_crown_profile_name, null)
+        val input = content.findViewById<EditText>(R.id.window_edittext)
+        val error = content.findViewById<TextView>(R.id.crown_profile_name_error)
+        if (renameId != null) {
+            input.setText(getCurrentConfigName())
+            input.selectAll()
+        }
+        val dialog = builder.setTitle(getCrownDialogTitle(R.string.crown_profile_name_title))
+            .setView(content)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.setOnShowListener {
+            input.requestFocus()
+            val confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            confirm.setOnClickListener {
+                val name = input.text.toString()
+                if (name.isBlank() || !name.matches(PROFILE_NAME_PATTERN)) {
+                    error.setText(R.string.crown_profile_name_error)
+                    error.visibility = View.VISIBLE
+                    return@setOnClickListener
                 }
-                val configNewName = editText.text.toString()
-                if (!configNewName.matches("^.{1,10}$".toRegex())) {
-                    Toast.makeText(context, context.getString(R.string.crown_profile_name_error), Toast.LENGTH_SHORT).show()
-                    return
+                if (!saveProfileName(name, renameId)) {
+                    error.setText(R.string.config_save_failed)
+                    error.visibility = View.VISIBLE
+                    return@setOnClickListener
                 }
-                val contentValues = ContentValues()
-                contentValues.put(COLUMN_STRING_CONFIG_NAME, configNewName)
-                //保存到数据库中
-                controllerManager.superConfigDatabaseHelper!!.updateConfig(currentConfigId, contentValues)
-                returnPrePage(pageWindow.lastPage!!)
-                loadAllConfigToSpinner()
-                loadCurrentConfig()
+                confirm.isEnabled = false
+                if (renameId == null) {
+                    Toast.makeText(context, context.getString(R.string.crown_profile_created, name),
+                        Toast.LENGTH_SHORT).show()
+                }
+                dialog.dismiss()
+                initConfig()
             }
-        })
-        //窗口取消按钮
-        pageWindow.findViewById<View>(R.id.window_cancel).setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View) {
-                returnPrePage(pageWindow.lastPage!!)
+            input.setOnEditorActionListener { _, action, _ ->
+                action == EditorInfo.IME_ACTION_DONE && confirm.performClick()
             }
-        })
-        controllerManager.superPagesController!!.openNewPage(pageWindow)
+        }
+        AppDialogStyler.installDismissKeys(dialog)
+        (context as Game).showCrownInputDialog(dialog)
+    }
+
+    private fun saveProfileName(name: String, renameId: Long?): Boolean {
+        val db = controllerManager.superConfigDatabaseHelper!!
+        val values = ContentValues().apply { put(COLUMN_STRING_CONFIG_NAME, name) }
+        if (renameId == null) {
+            values.put(COLUMN_BOOLEAN_TOUCH_ENABLE, true.toString())
+            values.put(COLUMN_BOOLEAN_TOUCH_MODE, true.toString())
+            values.put(COLUMN_INT_TOUCH_SENSE, 100)
+            return db.createConfig(values)
+        }
+        return try {
+            db.updateConfig(renameId, values)
+        } catch (error: SQLiteException) {
+            Log.e("CrownConfig", "Failed to rename Crown profile", error)
+            false
+        }
     }
 
     fun open() {
-        controllerManager.superPagesController!!.openNewPage(pageConfig)
+        showConfigSection(CONFIG_SECTION_LAYOUT)
+        controllerManager.superPagesController!!.openNewPage(pageConfig, fitToViewport = true)
         pageConfig.post {
+            if (controllerManager.superPagesController!!.pageNow !== pageConfig) return@post
+            // Give the first direction key to the panel without making a touch on
+            // the profile picker spend its first tap acquiring focus.
+            if (!pageConfig.findViewById<View>(R.id.config_profile_picker).requestFocus()) {
+                pageConfig.requestFocus()
+            }
             val scrollView = pageConfig.findViewById<View>(R.id.crown_config_scroll)
             if (scrollView != null) {
                 scrollView.scrollTo(0, 0)
@@ -605,16 +613,15 @@ class PageConfigController(private val controllerManager: ControllerManager, pri
         })
     }
 
-    fun returnPrePage(prePage: SuperPageLayout) {
-        controllerManager.superPagesController!!.openNewPage(prePage)
-    }
+    fun hasNavigationFocus(): Boolean = pageConfig.hasFocus() && pageConfig.isShown
 
     companion object {
+        private val PROFILE_NAME_PATTERN = Regex("^.{1,10}$")
         private const val CURRENT_CONFIG_KEY = "current_config_id"
         const val COLUMN_STRING_CONFIG_NAME = CrownProfileSchema.CONFIG_NAME_KEY
         const val COLUMN_BOOLEAN_TOUCH_ENABLE = "touch_enable"
         const val COLUMN_BOOLEAN_TOUCH_MODE = "touch_mode"
-        private const val COLUMN_INT_TOUCH_SENSE = "touch_sense"
+        internal const val COLUMN_INT_TOUCH_SENSE = "touch_sense"
         const val COLUMN_BOOLEAN_GAME_VIBRATOR = "game_vibrator"
         const val COLUMN_BOOLEAN_BUTTON_VIBRATOR = "button_vibrator"
         const val COLUMN_LONG_CONFIG_ID = "config_id"
